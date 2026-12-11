@@ -67,7 +67,7 @@
   </form>
 </div>
 
-<!-- Memuat modul AI Guided Tutor -->
+  <!-- Memuat modul AI Guided Tutor -->
 <script src="tutor.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -85,6 +85,7 @@
 
     function setDrawerOpen(open) {
       drawer.classList.toggle("is-hidden", !open);
+      document.body.classList.toggle("tutor-open", open); // <-- Baris baru untuk mode split-screen desktop
       toggleBtn.setAttribute("aria-expanded", String(open));
       if (open) document.getElementById("chat-input").focus();
     }
@@ -95,4 +96,5 @@
     closeBtn.addEventListener("click", () => setDrawerOpen(false));
   });
 </script>
+  
 </body></html>
