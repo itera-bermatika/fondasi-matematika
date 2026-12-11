@@ -1,0 +1,222 @@
+/* Tombol Melayang Pembuka Panel AI Tutor */
+.tutor-fab {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 999;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: #1e3a8a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.tutor-fab:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+/* Panel / Drawer Obrolan Melayang (Berbasis <div>) */
+.tutor-drawer {
+  position: fixed;
+  bottom: 5.25rem;
+  right: 1.5rem;
+  z-index: 1000;
+  width: 390px;
+  max-width: calc(100vw - 2rem);
+  height: 540px;
+  max-height: calc(100vh - 7rem);
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.tutor-drawer.hidden {
+  display: none;
+}
+
+/* Header Panel Tutor */
+.tutor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  background-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.tutor-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tutor-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tutor-icon-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.tutor-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Area Riwayat Percakapan */
+.tutor-messages {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background-color: #f8fafc;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* Bubble Pesan Mahasiswa & AI */
+.msg-user {
+  align-self: flex-end;
+  max-width: 84%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px 14px 2px 14px;
+  background-color: #1e3a8a;
+  color: #ffffff;
+  word-wrap: break-word;
+}
+
+.msg-ai {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 0.7rem 0.95rem;
+  border-radius: 14px 14px 14px 2px;
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  word-wrap: break-word;
+}
+
+.msg-loading {
+  color: #64748b;
+  font-style: italic;
+}
+
+/* Merapikan Rumus Matematika Display ($$...$$) di Dalam Bubble Chat */
+.msg-ai mjx-container[display="true"],
+.msg-user mjx-container[display="true"] {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.6em 0;
+  padding: 0.2em 0;
+}
+
+.msg-ai code {
+  background-color: #f1f5f9;
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.86em;
+}
+
+/* Area Input Pesan di Bagian Bawah */
+.tutor-input-area {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.tutor-input-area textarea {
+  flex: 1;
+  resize: none;
+  height: 42px;
+  max-height: 110px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.tutor-input-area textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.tutor-send-btn {
+  padding: 0 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #1e3a8a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.tutor-send-btn:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Tombol "Tanya Tutor" pada Setiap Latihan Soal di Halaman Materi */
+.ask-tutor-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  background-color: #eff6ff;
+  color: #1e40af;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ask-tutor-btn:hover {
+  background-color: #dbeafe;
+}
+
+/* Penyesuaian Layar Ponsel */
+@media (max-width: 480px) {
+  .tutor-drawer {
+    right: 0.75rem;
+    bottom: 4.75rem;
+    width: calc(100vw - 1.5rem);
+    height: 70vh;
+  }
+
+  .tutor-fab {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
