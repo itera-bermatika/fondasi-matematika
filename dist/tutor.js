@@ -1,6 +1,5 @@
-// Konfigurasi Endpoint Cloudflare Worker Produksi
 const WORKER_ENDPOINT = "https://tutor-fondasi-matematika.tri-utomo.workers.dev";
-const MAX_HISTORY_MESSAGES = 10; // Membatasi riwayat agar hemat token
+const MAX_HISTORY_MESSAGES = 10;
 
 class GuidedMathTutor {
   constructor(options) {
@@ -25,10 +24,9 @@ class GuidedMathTutor {
       });
     }
 
-    // Pesan pembuka otomatis dari Tutor
     this.appendMessage(
       "ai",
-      `Halo! Saya Asisten Guided Learning untuk bab **${this.chapterTitle}**. Bagian definisi, aksioma, atau latihan mana yang sedang Anda kerjakan? Tuliskan ide awal atau langkah yang sudah Anda coba.`
+      `Halo! Saya asisten belajar untuk bab **${this.chapterTitle}**. Bagian mana yang sedang kamu coba, atau tulis dugaan/langkahmu agar kita bahas bersama.`
     );
   }
 
@@ -39,10 +37,9 @@ class GuidedMathTutor {
     if (!customPrompt) this.inputField.value = "";
     this.appendMessage("user", text);
 
-    // Tambahkan konteks bab pada pesan pertama mahasiswa agar AI fokus pada materi halaman
     const enrichedText =
       this.history.length === 0
-        ? `[Konteks Materi Halaman: ${this.chapterTitle} - ${this.chapterContext}]\n\nPertanyaan/Langkah Mahasiswa: ${text}`
+        ? `[Konteks Bacaan: ${this.chapterTitle} — ${this.chapterContext}]\n\nPertanyaan/Langkah Mahasiswa: ${text}`
         : text;
 
     this.history.push({
@@ -50,9 +47,7 @@ class GuidedMathTutor {
       parts: [{ text: enrichedText }],
     });
 
-    // Potong riwayat agar maksimal 10 pesan terakhir yang dikirim ke Worker
     const trimmedHistory = this.history.slice(-MAX_HISTORY_MESSAGES);
-
     const loadingId = this.appendLoading();
     this.setInputDisabled(true);
 
@@ -70,7 +65,7 @@ class GuidedMathTutor {
       const data = await response.json();
       const reply =
         data.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Maaf, saya belum dapat memproses respons. Coba tuliskan ulang pertanyaan Anda.";
+        "Maaf, respons belum dapat diproses. Coba tuliskan ulang pertanyaanmu.";
 
       this.removeLoading(loadingId);
       this.appendMessage("ai", reply);
@@ -83,16 +78,15 @@ class GuidedMathTutor {
       this.removeLoading(loadingId);
       this.appendMessage(
         "ai",
-        "Terjadi kendala koneksi ke server tutor. Pastikan halaman diakses melalui `https://itera-bermatika.github.io` dan coba lagi beberapa saat."
+        "Gagal terhubung ke server tutor. Pastikan halaman dibuka melalui `https://itera-bermatika.github.io` dan coba lagi."
       );
     } finally {
       this.setInputDisabled(false);
     }
   }
 
-  // Dipanggil dari tombol "Tanyakan Soal Ini ke Tutor" pada kotak latihan
   askAboutProblem(problemText) {
-    const prompt = `Saya ingin mengerjakan soal ini: "${problemText}". Tolong pandu saya mulai dari langkah pertama atau konsep apa yang harus saya perhatikan terlebih dahulu (jangan berikan jawabannya langsung).`;
+    const prompt = `Saya sedang mengerjakan latihan ini: "${problemText}". Tolong pandu saya mulai dari langkah pertama atau bayangan garis bilangannya (jangan beri jawaban akhirnya langsung).`;
     this.handleSend(prompt);
   }
 
@@ -101,7 +95,7 @@ class GuidedMathTutor {
     this.chatContainer.innerHTML = "";
     this.appendMessage(
       "ai",
-      `Diskusi telah di-reset untuk bab **${this.chapterTitle}**. Silakan ajukan soal atau konsep yang ingin dibahas.`
+      `Diskusi di-reset untuk bab **${this.chapterTitle}**. Silakan tulis pertanyaan atau langkah pengerjaanmu.`
     );
   }
 
@@ -109,21 +103,16 @@ class GuidedMathTutor {
     const wrapper = document.createElement("div");
     wrapper.className = sender === "user" ? "msg-user" : "msg-ai";
 
-    // Render Markdown dasar + KaTeX jika tersedia di halaman
-    let htmlContent = markdownText
+    const htmlContent = markdownText
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\n/g, "<br>");
 
     wrapper.innerHTML = htmlContent;
     this.chatContainer.appendChild(wrapper);
 
-    if (window.renderMathInElement) {
-      renderMathInElement(wrapper, {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false },
-        ],
-      });
+    // Render rumus matematika menggunakan MathJax bawaan halaman
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([wrapper]).catch(() => {});
     }
 
     this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
@@ -134,7 +123,7 @@ class GuidedMathTutor {
     const div = document.createElement("div");
     div.id = id;
     div.className = "msg-ai msg-loading";
-    div.textContent = "Asisten sedang menyusun pertanyaan panduan...";
+    div.textContent = "Asisten sedang menyiapkan pertanyaan panduan…";
     this.chatContainer.appendChild(div);
     this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
     return id;
