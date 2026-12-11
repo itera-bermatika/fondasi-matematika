@@ -37,17 +37,7 @@ class GuidedMathTutor {
     if (!customPrompt) this.inputField.value = "";
     this.appendMessage("user", text);
 
-    const enrichedText =
-      this.history.length === 0
-        ? `[Konteks Bacaan: ${this.chapterTitle} — ${this.chapterContext}]\n\nPertanyaan/Langkah Mahasiswa: ${text}`
-        : text;
-
-    this.history.push({
-      role: "user",
-      parts: [{ text: enrichedText }],
-    });
-
-    const trimmedHistory = this.history.slice(-MAX_HISTORY_MESSAGES);
+    const recentHistory = this.history.slice(-MAX_HISTORY_MESSAGES);
     const loadingId = this.appendLoading();
     this.setInputDisabled(true);
 
@@ -55,33 +45,36 @@ class GuidedMathTutor {
       const response = await fetch(WORKER_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: trimmedHistory }),
+        body: JSON.stringify({
+          chapterTitle: this.chapterTitle,
+          chapterContext: this.chapterContext,
+          history: recentHistory,
+          message: text
+        })
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        throw new Error(data.error || `HTTP ${response.status}`);
       }
 
-      const data = await response.json();
-      const reply =
-        data.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Maaf, respons belum dapat diproses. Coba tuliskan ulang pertanyaanmu.";
+      const reply = data.reply || "Maaf, respons belum dapat diproses. Coba tuliskan ulang pertanyaanmu.";
 
       this.removeLoading(loadingId);
       this.appendMessage("ai", reply);
 
-      this.history.push({
-        role: "model",
-        parts: [{ text: reply }],
-      });
+      this.history.push({ role: "user", text });
+      this.history.push({ role: "model", text: reply });
     } catch (error) {
       this.removeLoading(loadingId);
       this.appendMessage(
         "ai",
-        "Gagal terhubung ke server tutor. Pastikan halaman dibuka melalui `https://itera-bermatika.github.io` dan coba lagi."
+        `Gagal terhubung ke server tutor (${error.message}). Pastikan halaman dibuka melalui https://itera-bermatika.github.io dan coba lagi.`
       );
     } finally {
       this.setInputDisabled(false);
+      if (this.inputField) this.inputField.focus();
     }
   }
 
@@ -99,18 +92,27 @@ class GuidedMathTutor {
     );
   }
 
+  formatSafeMarkdown(rawText) {
+    // Lindungi tanda < dan > (misalnya pertidaksamaan x < 5) sebelum diproses innerHTML
+    const escaped = rawText
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    return escaped
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br>");
+  }
+
   appendMessage(sender, markdownText) {
     const wrapper = document.createElement("div");
     wrapper.className = sender === "user" ? "msg-user" : "msg-ai";
+    wrapper.innerHTML = this.formatSafeMarkdown(markdownText);
 
-    const htmlContent = markdownText
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\n/g, "<br>");
-
-    wrapper.innerHTML = htmlContent;
     this.chatContainer.appendChild(wrapper);
 
-    // Render rumus matematika menggunakan MathJax bawaan halaman
     if (window.MathJax && window.MathJax.typesetPromise) {
       window.MathJax.typesetPromise([wrapper]).catch(() => {});
     }
