@@ -7,7 +7,11 @@ window.MathJax = {
     paths: {mathjax:mathAssets+'mathjax',fonts:mathAssets,'mathjax-stix2':mathAssets+'mathjax-stix2-font'}
   },
   output: {font:'mathjax-stix2',fontPath:mathAssets+'mathjax-stix2-font'},
-  tex: {inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]'],['$$','$$']],processEscapes:true},
+  tex: {
+  inlineMath: [['$', '$'], ['\\(', '\\)']],
+  displayMath: [['\\[', '\\]'], ['$$', '$$']],
+  processEscapes: true
+  },
   svg: {fontCache:'local'},
   options: {
     enableEnrichment:false,enableSpeech:false,enableBraille:false,
