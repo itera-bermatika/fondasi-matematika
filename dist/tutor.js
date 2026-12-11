@@ -119,21 +119,27 @@ class GuidedMathTutor {
     return formatted;
   }
 
+  renderMath(targetElement) {
+    const doTypeset = () => {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([targetElement]).catch(() => {});
+      }
+    };
+
+    if (document.documentElement.dataset.mathjaxVersion) {
+      doTypeset();
+    } else {
+      document.addEventListener("fondasi-mathjax-ready", doTypeset, { once: true });
+    }
+  }
+
   appendMessage(sender, markdownText) {
     const wrapper = document.createElement("div");
     wrapper.className = sender === "user" ? "msg-user" : "msg-ai";
     wrapper.innerHTML = this.formatSafeMarkdown(markdownText);
 
     this.chatContainer.appendChild(wrapper);
-
-    // Render ulang rumus matematika jika MathJax tersedia di halaman
-    if (window.MathJax) {
-      if (typeof window.MathJax.typesetPromise === "function") {
-        window.MathJax.typesetPromise([wrapper]).catch((err) => console.warn("MathJax error:", err));
-      } else if (typeof window.MathJax.typeset === "function") {
-        window.MathJax.typeset([wrapper]);
-      }
-    }
+    this.renderMath(wrapper);
 
     this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
   }
