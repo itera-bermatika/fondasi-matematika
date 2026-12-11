@@ -67,7 +67,7 @@
   </form>
 </div>
 
-  <!-- Memuat modul AI Guided Tutor -->
+<!-- Memuat modul AI Guided Tutor -->
 <script src="tutor.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
@@ -85,10 +85,17 @@
 
     function setDrawerOpen(open) {
       drawer.classList.toggle("is-hidden", !open);
-      document.body.classList.toggle("tutor-open", open); // <-- Baris baru untuk mode split-screen desktop
+      document.body.classList.toggle("tutor-open", open);
       toggleBtn.setAttribute("aria-expanded", String(open));
-      if (open) document.getElementById("chat-input").focus();
+      if (open && window.innerWidth < 1024) {
+        document.getElementById("chat-input").focus();
+      }
     }
+
+    // Otomatis buka bersebelahan jika dibuka di laptop/desktop (>= 1024px),
+    // dan tetap dalam bentuk bubble tertutup jika dibuka di HP
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    setDrawerOpen(isDesktop);
 
     toggleBtn.addEventListener("click", () => {
       setDrawerOpen(drawer.classList.contains("is-hidden"));
