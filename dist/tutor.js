@@ -93,17 +93,30 @@ class GuidedMathTutor {
   }
 
   formatSafeMarkdown(rawText) {
-    // Lindungi tanda < dan > (misalnya pertidaksamaan x < 5) sebelum diproses innerHTML
-    const escaped = rawText
+    // 1. Amankan blok matematika ($$...$$ dan $...$) sementara agar tidak rusak oleh <br> atau regex markdown
+    const mathBlocks = [];
+    const protectedText = rawText.replace(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g, (match) => {
+      mathBlocks.push(match);
+      return `@@MATH_${mathBlocks.length - 1}@@`;
+    });
+
+    // 2. Sanitasi karakter HTML pada teks biasa
+    const escaped = protectedText
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
-    return escaped
+    // 3. Format Markdown dasar untuk teks narasi
+    let formatted = escaped
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.*?)\*/g, "<em>$1</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\n/g, "<br>");
+
+    // 4. Kembalikan blok matematika ke posisi semula
+    formatted = formatted.replace(/@@MATH_(\d+)@@/g, (_, index) => mathBlocks[Number(index)]);
+
+    return formatted;
   }
 
   appendMessage(sender, markdownText) {
@@ -113,8 +126,13 @@ class GuidedMathTutor {
 
     this.chatContainer.appendChild(wrapper);
 
-    if (window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise([wrapper]).catch(() => {});
+    // Render ulang rumus matematika jika MathJax tersedia di halaman
+    if (window.MathJax) {
+      if (typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([wrapper]).catch((err) => console.warn("MathJax error:", err));
+      } else if (typeof window.MathJax.typeset === "function") {
+        window.MathJax.typeset([wrapper]);
+      }
     }
 
     this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
