@@ -286,3 +286,59 @@
   font-style: italic;
   opacity: 0.75;
 }
+/* Pembeda visual ringan untuk jenis respons AI Tutor */
+.tutor-msg-ai .tutor-bubble {
+  border-left: 3px solid #244d40;
+  padding-top: 8px;
+}
+
+.tutor-msg-ai .tutor-bubble.tutor-role-hint {
+  border-left-color: #b66c50;
+  background: #fdf9f7;
+}
+
+.tutor-msg-ai .tutor-bubble.tutor-role-review {
+  border-left-color: #2b547e;
+  background: #f6f9fc;
+}
+
+.tutor-role-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.tutor-tag-question {
+  color: #244d40;
+  background: rgba(36, 77, 64, 0.1);
+}
+
+.tutor-tag-hint {
+  color: #9e5338;
+  background: rgba(182, 108, 80, 0.14);
+}
+
+.tutor-tag-review {
+  color: #2b547e;
+  background: rgba(43, 84, 126, 0.12);
+}
+
+.tutor-user-tag {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-bottom: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.tutor-bubble-body {
+  line-height: 1.5;
+}
