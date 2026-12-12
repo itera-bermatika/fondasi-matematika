@@ -6,6 +6,7 @@ class GuidedMathTutor {
     this.chatContainer = document.getElementById(config.chatContainerId || "chat-messages");
     this.inputElement = document.getElementById(config.inputId || "chat-input");
     this.sendBtn = document.getElementById(config.sendBtnId || "chat-send-btn");
+    this.subtitleElement = document.querySelector(".tutor-drawer-sub");
 
     const pageSlug = window.location.pathname.split("/").pop() || "index";
     this.storageKey = `fondasi-tutor-history-${pageSlug}`;
@@ -35,7 +36,7 @@ class GuidedMathTutor {
   autoResizeInput() {
     if (!this.inputElement) return;
     this.inputElement.style.height = "auto";
-    this.inputElement.style.height = Math.min(this.inputElement.scrollHeight, 140) + "px";
+    this.inputElement.style.height = Math.min(this.inputElement.scrollHeight, 132) + "px";
   }
 
   loadHistory() {
@@ -53,26 +54,42 @@ class GuidedMathTutor {
     } catch (e) {}
   }
 
+  updateHeaderStatus(mode) {
+    if (!this.subtitleElement) return;
+    const statusMap = {
+      question: "Menguji pemahaman dengan pertanyaan pemandu",
+      hint: "Memberikan petunjuk konsep & jembatan logika",
+      review: "Mengevaluasi langkah & ketepatan definisi"
+    };
+    this.subtitleElement.textContent = statusMap[mode] || "Memandu langkahmu tanpa memberi jawaban langsung";
+  }
+
   restoreConversation() {
     if (!this.chatContainer) return;
     this.chatContainer.innerHTML = "";
     this.renderWelcomeMessage(false);
+
+    let lastAiMode = "question";
     this.history.forEach((turn) => {
       const sender = turn.role === "user" ? "user" : "ai";
       const text = turn.parts && turn.parts[0] ? turn.parts[0].text : "";
+      const mode = turn.mode || "question";
       if (text) {
-        this.appendMessage(sender, text, false);
+        this.appendMessage(sender, text, false, turn.intent || null, mode);
+        if (sender === "ai") lastAiMode = mode;
       }
     });
+
+    this.updateHeaderStatus(lastAiMode);
     this.typesetMath(this.chatContainer);
   }
 
   renderWelcomeMessage(shouldTypeset = true) {
-    const welcomeText = `[PERTANYAAN] Halo! Saya asisten belajar untuk materi **${this.chapterTitle}**. Bagian mana yang sedang kamu pelajari, atau langkah soal mana yang ingin kita uji bersama?`;
-    this.appendMessage("ai", welcomeText, shouldTypeset);
+    const welcomeText = `Topik: **${this.chapterTitle}**. Tulis konsep yang ingin diuji atau langkah pembuktian/soal yang sedang kamu kerjakan.`;
+    this.appendMessage("ai", welcomeText, shouldTypeset, null, "question");
   }
 
-  async handleSend(prefilledText = null, intentMode = null) {
+  async handleSend(prefilledText = null, intentLabel = null) {
     const visibleText = (prefilledText !== null ? prefilledText : this.inputElement.value).trim();
     if (!visibleText) return;
 
@@ -81,13 +98,9 @@ class GuidedMathTutor {
       this.autoResizeInput();
     }
 
-    // Sisipkan arahan format tag pembeda untuk Worker tanpa memenuhi gelembung chat mahasiswa
-    const modeInstruction = intentMode
-      ? `[Mode Mahasiswa: ${intentMode}] `
-      : "";
-    const promptForWorker = `${modeInstruction}${visibleText}\n\n(Catatan format untuk tutor: Awali jawabanmu dengan salah satu tag persis ini: [PERTANYAAN] jika memandu lewat pertanyaan Socratic, [PETUNJUK] jika memberi jembatan konsep/analogi, atau [EVALUASI] jika memeriksa langkah/jawaban mahasiswa.)`;
+    const payloadMessage = intentLabel ? `[Fokus: ${intentLabel}] ${visibleText}` : visibleText;
 
-    this.appendMessage("user", visibleText, true, intentMode);
+    this.appendMessage("user", visibleText, true, intentLabel);
     this.setLoading(true);
 
     try {
@@ -98,54 +111,33 @@ class GuidedMathTutor {
           chapterTitle: this.chapterTitle,
           chapterContext: this.chapterContext,
           history: this.history,
-          message: promptForWorker
+          message: payloadMessage
         })
       });
 
       const data = await response.json();
 
       if (!response.ok || data.error) {
-        throw new Error(data.error || "Terjadi kendala saat menghubungi server tutor.");
+        throw new Error(data.error || "Gagal terhubung ke server tutor.");
       }
 
-      this.appendMessage("ai", data.reply, true);
+      const aiMode = data.mode || "question";
+      const aiReply = data.reply || "";
 
-      // Simpan teks asli ke riwayat agar tampilan tetap bersih saat di-restore
-      this.history.push({ role: "user", parts: [{ text: visibleText }] });
-      this.history.push({ role: "model", parts: [{ text: data.reply }] });
+      this.appendMessage("ai", aiReply, true, null, aiMode);
+      this.updateHeaderStatus(aiMode);
+
+      this.history.push({ role: "user", parts: [{ text: visibleText }], intent: intentLabel });
+      this.history.push({ role: "model", parts: [{ text: aiReply }], mode: aiMode });
       this.saveHistory();
     } catch (err) {
-      this.appendMessage("error", `Maaf, koneksi terputus: ${err.message}. Silakan coba kirim ulang.`, false);
+      this.appendMessage("error", `Gagal terhubung (${err.message}). Kirim ulang pesanmu.`, false);
     } finally {
       this.setLoading(false);
     }
   }
 
-  /**
-   * Mendeteksi tag peran di awal pesan AI ([PERTANYAAN], [PETUNJUK], [EVALUASI])
-   * serta menyertakan heuristik otomatis jika tag tidak ditulis eksplisit.
-   */
-  extractTutorRole(rawText) {
-    const tagMatch = rawText.match(/^\s*\[(PERTANYAAN|PETUNJUK|EVALUASI)\]\s*/i);
-    if (tagMatch) {
-      const tag = tagMatch[1].toUpperCase();
-      const cleanText = rawText.slice(tagMatch[0].length);
-      const map = {
-        PERTANYAAN: { type: "question", label: "Pertanyaan Pemandu" },
-        PETUNJUK: { type: "hint", label: "Petunjuk Konsep" },
-        EVALUASI: { type: "review", label: "Evaluasi Langkah" }
-      };
-      return { ...map[tag], text: cleanText };
-    }
-
-    // Fallback ringan jika model menjawab tanpa tag eksplisit
-    if (/\?\s*$/.test(rawText.trim())) {
-      return { type: "question", label: "Pertanyaan Pemandu", text: rawText };
-    }
-    return { type: "hint", label: "Panduan Belajar", text: rawText };
-  }
-
-  appendMessage(sender, rawText, shouldTypeset = true, userIntent = null) {
+  appendMessage(sender, rawText, shouldTypeset = true, userIntent = null, aiMode = "question") {
     if (!this.chatContainer) return;
 
     const msgDiv = document.createElement("div");
@@ -155,32 +147,24 @@ class GuidedMathTutor {
     bubble.className = "tutor-bubble";
 
     if (sender === "ai") {
-      const parsed = this.extractTutorRole(rawText);
-      bubble.classList.add(`tutor-role-${parsed.type}`);
-
-      const badge = document.createElement("span");
-      badge.className = `tutor-role-tag tutor-tag-${parsed.type}`;
-      badge.textContent = parsed.label;
-      bubble.appendChild(badge);
-
-      const contentSpan = document.createElement("div");
-      contentSpan.className = "tutor-bubble-body";
-      contentSpan.innerHTML = this.formatTextWithMathProtection(parsed.text);
-      bubble.appendChild(contentSpan);
-    } else if (sender === "user") {
-      if (userIntent) {
-        const uBadge = document.createElement("span");
-        uBadge.className = "tutor-user-tag";
-        uBadge.textContent = userIntent;
-        bubble.appendChild(uBadge);
-      }
-      const contentSpan = document.createElement("div");
-      contentSpan.className = "tutor-bubble-body";
-      contentSpan.innerHTML = this.formatTextWithMathProtection(rawText);
-      bubble.appendChild(contentSpan);
-    } else {
-      bubble.innerHTML = this.formatTextWithMathProtection(rawText);
+      bubble.classList.add(`tutor-mode-${aiMode}`);
+      const roleTitles = {
+        question: "Pertanyaan pemandu",
+        hint: "Petunjuk konsep",
+        review: "Evaluasi langkah"
+      };
+      bubble.setAttribute("title", roleTitles[aiMode] || "Panduan tutor");
+    } else if (sender === "user" && userIntent) {
+      const intentTag = document.createElement("span");
+      intentTag.className = "tutor-user-tag";
+      intentTag.textContent = userIntent;
+      bubble.appendChild(intentTag);
     }
+
+    const contentSpan = document.createElement("div");
+    contentSpan.className = "tutor-bubble-body";
+    contentSpan.innerHTML = this.formatTextWithMathProtection(rawText);
+    bubble.appendChild(contentSpan);
 
     msgDiv.appendChild(bubble);
     this.chatContainer.appendChild(msgDiv);
@@ -231,7 +215,7 @@ class GuidedMathTutor {
   setLoading(isLoading) {
     if (this.sendBtn) {
       this.sendBtn.disabled = isLoading;
-      this.sendBtn.textContent = isLoading ? "Memikirkan…" : "Kirim";
+      this.sendBtn.textContent = isLoading ? "…" : "Kirim";
     }
     if (this.inputElement) {
       this.inputElement.disabled = isLoading;
@@ -242,7 +226,7 @@ class GuidedMathTutor {
       const loader = document.createElement("div");
       loader.id = "tutor-typing-indicator";
       loader.className = "tutor-msg tutor-msg-ai";
-      loader.innerHTML = `<div class="tutor-bubble tutor-typing">Menyusun panduan…</div>`;
+      loader.innerHTML = `<div class="tutor-bubble tutor-typing">Menyusun langkah…</div>`;
       this.chatContainer.appendChild(loader);
       this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
     } else if (!isLoading && existingLoader) {
@@ -259,6 +243,7 @@ class GuidedMathTutor {
     if (this.chatContainer) {
       this.chatContainer.innerHTML = "";
     }
+    this.updateHeaderStatus("question");
     this.renderWelcomeMessage(true);
   }
 }
