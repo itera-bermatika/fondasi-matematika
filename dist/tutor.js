@@ -68,7 +68,7 @@ class GuidedMathTutor {
   }
 
   renderWelcomeMessage(shouldTypeset = true) {
-    const welcomeText = `[PERTANYAAN] Materi aktif: **${this.chapterTitle}**. Bagian konsep atau langkah soal mana yang ingin kamu uji?`;
+    const welcomeText = `[PERTANYAAN] Halo! Saya asisten belajar untuk materi **${this.chapterTitle}**. Bagian mana yang sedang kamu pelajari, atau langkah soal mana yang ingin kita uji bersama?`;
     this.appendMessage("ai", welcomeText, shouldTypeset);
   }
 
