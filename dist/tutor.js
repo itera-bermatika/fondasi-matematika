@@ -1,167 +1,221 @@
-const WORKER_ENDPOINT = "https://tutor-fondasi-matematika.tri-utomo.workers.dev";
-const MAX_HISTORY_MESSAGES = 10;
-
 class GuidedMathTutor {
-  constructor(options) {
-    this.chapterTitle = options.chapterTitle || "Fondasi Matematika";
-    this.chapterContext = options.chapterContext || "";
-    this.chatContainer = document.getElementById(options.chatContainerId);
-    this.inputField = document.getElementById(options.inputId);
-    this.sendBtn = document.getElementById(options.sendBtnId);
-    this.history = [];
+  constructor(config) {
+    this.workerUrl = config.workerUrl || "https://tutor-fondasi-matematika.tri-utomo.workers.dev";
+    this.chapterTitle = config.chapterTitle || document.title;
+    this.chapterContext = config.chapterContext || "";
+    this.chatContainer = document.getElementById(config.chatContainerId || "chat-messages");
+    this.inputElement = document.getElementById(config.inputId || "chat-input");
+    this.sendBtn = document.getElementById(config.sendBtnId || "chat-send-btn");
 
+    // Kunci unik per halaman/bab di sessionStorage agar riwayat aman saat refresh
+    const pageSlug = window.location.pathname.split("/").pop() || "index";
+    this.storageKey = `fondasi-tutor-history-${pageSlug}`;
+
+    this.history = this.loadHistory();
     this.init();
   }
 
   init() {
-    if (this.sendBtn && this.inputField) {
-      this.sendBtn.addEventListener("click", () => this.handleSend());
-      this.inputField.addEventListener("keydown", (e) => {
+    if (this.inputElement) {
+      // Kirim pesan dengan Enter, baris baru dengan Shift+Enter
+      this.inputElement.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
           this.handleSend();
         }
       });
+
+      // Penyesuaian tinggi textarea otomatis saat mengetik
+      this.inputElement.addEventListener("input", () => this.autoResizeInput());
     }
 
-    this.appendMessage(
-      "ai",
-      `Halo! Saya asisten belajar untuk bab **${this.chapterTitle}**. Bagian mana yang sedang kamu coba, atau tulis dugaan/langkahmu agar kita bahas bersama.`
-    );
+    if (this.history.length > 0) {
+      this.restoreConversation();
+    } else {
+      this.renderWelcomeMessage();
+    }
   }
 
-  async handleSend(customPrompt = null) {
-    const text = customPrompt || this.inputField.value.trim();
+  autoResizeInput() {
+    if (!this.inputElement) return;
+    this.inputElement.style.height = "auto";
+    const maxHeight = 140; // batas maksimal tinggi sekitar 5-6 baris
+    this.inputElement.style.height = Math.min(this.inputElement.scrollHeight, maxHeight) + "px";
+  }
+
+  loadHistory() {
+    try {
+      const saved = sessionStorage.getItem(this.storageKey);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  saveHistory() {
+    try {
+      sessionStorage.setItem(this.storageKey, JSON.stringify(this.history));
+    } catch (e) {
+      // Abaikan jika mode privat browser memblokir sessionStorage
+    }
+  }
+
+  restoreConversation() {
+    if (!this.chatContainer) return;
+    this.chatContainer.innerHTML = "";
+    this.renderWelcomeMessage(false);
+    this.history.forEach((turn) => {
+      const sender = turn.role === "user" ? "user" : "ai";
+      const text = turn.parts && turn.parts[0] ? turn.parts[0].text : "";
+      if (text) {
+        this.appendMessage(sender, text, false);
+      }
+    });
+    this.typesetMath(this.chatContainer);
+  }
+
+  renderWelcomeMessage(shouldTypeset = true) {
+    const welcomeText = `Halo! Saya asisten belajar untuk materi **${this.chapterTitle}**. Bagian mana yang sedang kamu pelajari, atau ada langkah soal yang ingin kita diskusikan bersama?`;
+    this.appendMessage("ai", welcomeText, shouldTypeset);
+  }
+
+  async handleSend(prefilledText = null) {
+    const text = (prefilledText !== null ? prefilledText : this.inputElement.value).trim();
     if (!text) return;
 
-    if (!customPrompt) this.inputField.value = "";
-    this.appendMessage("user", text);
+    if (prefilledText === null && this.inputElement) {
+      this.inputElement.value = "";
+      this.autoResizeInput();
+    }
 
-    const recentHistory = this.history.slice(-MAX_HISTORY_MESSAGES);
-    const loadingId = this.appendLoading();
-    this.setInputDisabled(true);
+    this.appendMessage("user", text, true);
+    this.setLoading(true);
 
     try {
-      const response = await fetch(WORKER_ENDPOINT, {
+      const response = await fetch(this.workerUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chapterTitle: this.chapterTitle,
           chapterContext: this.chapterContext,
-          history: recentHistory,
+          history: this.history,
           message: text
         })
       });
 
-      const data = await response.json().catch(() => ({}));
+      const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || `HTTP ${response.status}`);
+      if (!response.ok || data.error) {
+        throw new Error(data.error || "Terjadi kendala saat menghubungi server tutor.");
       }
 
-      const reply = data.reply || "Maaf, respons belum dapat diproses. Coba tuliskan ulang pertanyaanmu.";
+      this.appendMessage("ai", data.reply, true);
 
-      this.removeLoading(loadingId);
-      this.appendMessage("ai", reply);
-
-      this.history.push({ role: "user", text });
-      this.history.push({ role: "model", text: reply });
-    } catch (error) {
-      this.removeLoading(loadingId);
-      this.appendMessage(
-        "ai",
-        `Gagal terhubung ke server tutor (${error.message}). Pastikan halaman dibuka melalui https://itera-bermatika.github.io dan coba lagi.`
-      );
+      // Simpan giliran percakapan ke riwayat & sessionStorage
+      this.history.push({ role: "user", parts: [{ text }] });
+      this.history.push({ role: "model", parts: [{ text: data.reply }] });
+      this.saveHistory();
+    } catch (err) {
+      this.appendMessage("error", `Maaf, koneksi terputus: ${err.message}. Silakan coba kirim ulang.`, false);
     } finally {
-      this.setInputDisabled(false);
-      if (this.inputField) this.inputField.focus();
+      this.setLoading(false);
     }
   }
 
-  askAboutProblem(problemText) {
-    const prompt = `Saya sedang mengerjakan latihan ini: "${problemText}". Tolong pandu saya mulai dari langkah pertama atau bayangan garis bilangannya (jangan beri jawaban akhirnya langsung).`;
-    this.handleSend(prompt);
+  appendMessage(sender, rawText, shouldTypeset = true) {
+    if (!this.chatContainer) return;
+
+    const msgDiv = document.createElement("div");
+    msgDiv.className = `tutor-msg tutor-msg-${sender}`;
+
+    const bubble = document.createElement("div");
+    bubble.className = "tutor-bubble";
+    bubble.innerHTML = this.formatTextWithMathProtection(rawText);
+
+    msgDiv.appendChild(bubble);
+    this.chatContainer.appendChild(msgDiv);
+    this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
+
+    if (shouldTypeset) {
+      this.typesetMath(bubble);
+    }
   }
 
-  resetSession() {
-    this.history = [];
-    this.chatContainer.innerHTML = "";
-    this.appendMessage(
-      "ai",
-      `Diskusi di-reset untuk bab **${this.chapterTitle}**. Silakan tulis pertanyaan atau langkah pengerjaanmu.`
+  /**
+   * Melindungi ekspresi LaTeX ($$...$$, $...$, \[...\], \(...\)) sebelum memformat
+   * Markdown dasar agar simbol seperti * atau _ di dalam rumus tidak rusak.
+   */
+  formatTextWithMathProtection(text) {
+    const mathTokens = [];
+    const protectedText = text.replace(
+      /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^\$\n]+?\$|\\\([\s\S]*?\\\))/g,
+      (match) => {
+        const token = `@@MATH_TOKEN_${mathTokens.length}@@`;
+        mathTokens.push(match);
+        return token;
+      }
     );
-  }
 
-  formatSafeMarkdown(rawText) {
-    // 1. Amankan blok matematika ($$...$$ dan $...$) sementara agar tidak rusak oleh <br> atau regex markdown
-    const mathBlocks = [];
-    const protectedText = rawText.replace(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g, (match) => {
-      mathBlocks.push(match);
-      return `@@MATH_${mathBlocks.length - 1}@@`;
-    });
-
-    // 2. Sanitasi karakter HTML pada teks biasa
-    const escaped = protectedText
+    // Escape HTML dasar pada teks non-matematika
+    let formatted = protectedText
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
-    // 3. Format Markdown dasar untuk teks narasi
-    let formatted = escaped
-      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.*?)\*/g, "<em>$1</em>")
+    // Format Markdown ringan (bold, italic, inline code, baris baru)
+    formatted = formatted
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\n/g, "<br>");
 
-    // 4. Kembalikan blok matematika ke posisi semula
-    formatted = formatted.replace(/@@MATH_(\d+)@@/g, (_, index) => mathBlocks[Number(index)]);
+    // Kembalikan ekspresi matematika asli
+    mathTokens.forEach((mathExpr, idx) => {
+      formatted = formatted.replace(`@@MATH_TOKEN_${idx}@@`, mathExpr);
+    });
 
     return formatted;
   }
 
-  renderMath(targetElement) {
-    const doTypeset = () => {
-      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
-        window.MathJax.typesetPromise([targetElement]).catch(() => {});
-      }
-    };
-
-    if (document.documentElement.dataset.mathjaxVersion) {
-      doTypeset();
-    } else {
-      document.addEventListener("fondasi-mathjax-ready", doTypeset, { once: true });
+  typesetMath(targetElement) {
+    if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+      window.MathJax.typesetPromise([targetElement]).catch((err) => {
+        console.warn("MathJax typeset warning:", err);
+      });
     }
   }
 
-  appendMessage(sender, markdownText) {
-    const wrapper = document.createElement("div");
-    wrapper.className = sender === "user" ? "msg-user" : "msg-ai";
-    wrapper.innerHTML = this.formatSafeMarkdown(markdownText);
+  setLoading(isLoading) {
+    if (this.sendBtn) {
+      this.sendBtn.disabled = isLoading;
+      this.sendBtn.textContent = isLoading ? "Memikirkan…" : "Kirim";
+    }
+    if (this.inputElement) {
+      this.inputElement.disabled = isLoading;
+    }
 
-    this.chatContainer.appendChild(wrapper);
-    this.renderMath(wrapper);
-
-    this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
+    const existingLoader = document.getElementById("tutor-typing-indicator");
+    if (isLoading && !existingLoader && this.chatContainer) {
+      const loader = document.createElement("div");
+      loader.id = "tutor-typing-indicator";
+      loader.className = "tutor-msg tutor-msg-ai";
+      loader.innerHTML = `<div class="tutor-bubble tutor-typing">Menyusun pertanyaan pemandu…</div>`;
+      this.chatContainer.appendChild(loader);
+      this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
+    } else if (!isLoading && existingLoader) {
+      existingLoader.remove();
+      if (this.inputElement) this.inputElement.focus();
+    }
   }
 
-  appendLoading() {
-    const id = "loading-" + Date.now();
-    const div = document.createElement("div");
-    div.id = id;
-    div.className = "msg-ai msg-loading";
-    div.textContent = "Asisten sedang menyiapkan pertanyaan panduan…";
-    this.chatContainer.appendChild(div);
-    this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
-    return id;
-  }
-
-  removeLoading(id) {
-    const el = document.getElementById(id);
-    if (el) el.remove();
-  }
-
-  setInputDisabled(disabled) {
-    if (this.inputField) this.inputField.disabled = disabled;
-    if (this.sendBtn) this.sendBtn.disabled = disabled;
+  resetSession() {
+    this.history = [];
+    try {
+      sessionStorage.removeItem(this.storageKey);
+    } catch (e) {}
+    if (this.chatContainer) {
+      this.chatContainer.innerHTML = "";
+    }
+    this.renderWelcomeMessage(true);
   }
 }
