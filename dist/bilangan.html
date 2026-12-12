@@ -24,10 +24,11 @@
     </div>
   </div>
   <div id="chat-messages" class="tutor-messages"></div>
+
   <div class="tutor-chips">
-    <button type="button" class="tutor-chip" onclick="mathTutor.handleSend('Saya bingung membedakan posisi bilangan dengan nilai mutlak pada garis bilangan.')">Posisi vs Nilai Mutlak</button>
-    <button type="button" class="tutor-chip" onclick="mathTutor.handleSend('Bantu saya memahami pengurangan bilangan negatif seperti -2 - (-3) lewat garis bilangan.')">Operasi Pengurangan</button>
-    <button type="button" class="tutor-chip" onclick="mathTutor.handleSend('Tolong periksa penjelasan atau jawaban yang baru saja saya tulis.')">Cek Jawaban Saya</button>
+    <button type="button" class="tutor-chip" onclick="mathTutor.handleSend('Saya ingin memahami perbedaan posisi bilangan dengan nilai mutlak.', 'Minta Petunjuk')">💡 Petunjuk Konsep</button>
+    <button type="button" class="tutor-chip" onclick="mathTutor.handleSend('Beri saya satu pertanyaan latihan bertahap tentang pengurangan bilangan negatif.', 'Latihan Bertahap')">🧭 Pertanyaan Uji</button>
+    <button type="button" class="tutor-chip" onclick="mathTutor.handleSend('Tolong periksa langkah atau jawaban yang baru saja saya tulis.', 'Evaluasi Jawaban')">✓ Cek Langkah</button>
   </div>
   <form class="tutor-form" onsubmit="event.preventDefault(); mathTutor.handleSend();">
     <textarea id="chat-input" rows="2" placeholder="Tulis pertanyaan atau langkah pengerjaanmu…"></textarea>
