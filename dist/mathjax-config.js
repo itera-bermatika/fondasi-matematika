@@ -12,7 +12,7 @@ window.MathJax = {
   displayMath: [['\\[', '\\]'], ['$$', '$$']],
   processEscapes: true
   },
-  svg: {fontCache:'local'},
+  svg: {fontCache:'global'},
   options: {
     enableEnrichment:false,enableSpeech:false,enableBraille:false,
     menuOptions:{settings:{enrich:false,speech:false,braille:false,assistiveMml:true}}
