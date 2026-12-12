@@ -257,3 +257,32 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Penyempurnaan Tahap 1: Auto-resize input, rumus panjang, dan pesan error */
+.tutor-form textarea {
+  resize: none;
+  overflow-y: auto;
+  min-height: 44px;
+  max-height: 140px;
+  line-height: 1.45;
+  transition: height 0.1s ease;
+}
+
+.tutor-bubble mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 4px 0;
+}
+
+.tutor-msg-error .tutor-bubble {
+  background: #fdf2f0;
+  color: #8f2d1e;
+  border: 1px solid #e6b8b0;
+  font-size: 0.9rem;
+}
+
+.tutor-typing {
+  font-style: italic;
+  opacity: 0.75;
+}
