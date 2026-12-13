@@ -177,18 +177,20 @@ class GuidedMathTutor {
 
   formatTextWithMathProtection(text) {
     const mathTokens = [];
-    // Tangkap blok display ($$...$$ atau \[...\]) dan inline ($...$ atau \(...\))
     const protectedText = text.replace(
       /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^\$\n]+?\$|\\\([\s\S]*?\\\))/g,
       (match) => {
         const token = `@@MATH_TOKEN_${mathTokens.length}@@`;
-        // Normalisasi $...$ menjadi \(...\) dan $$...$$ menjadi \[...\] agar selalu ter-render MathJax
         let normalizedMath = match;
         if (match.startsWith("$$") && match.endsWith("$$")) {
           normalizedMath = "\\[" + match.slice(2, -2) + "\\]";
         } else if (match.startsWith("$") && match.endsWith("$")) {
           normalizedMath = "\\(" + match.slice(1, -1) + "\\)";
         }
+        // Cegah browser menganggap '<' atau '>' di dalam rumus sebagai tag HTML
+        normalizedMath = normalizedMath
+          .replace(/</g, " \\lt ")
+          .replace(/>/g, " \\gt ");
         mathTokens.push(normalizedMath);
         return token;
       }
@@ -210,6 +212,23 @@ class GuidedMathTutor {
     });
 
     return formatted;
+  }
+
+  typesetMath(targetElement) {
+    if (!window.MathJax) return;
+    const runTypeset = () => {
+      if (typeof window.MathJax.typesetPromise === "function") {
+        window.MathJax.typesetPromise([targetElement]).catch((err) => {
+          console.warn("MathJax typeset warning:", err);
+        });
+      }
+    };
+
+    if (window.MathJax.startup && window.MathJax.startup.promise) {
+      window.MathJax.startup.promise.then(runTypeset);
+    } else {
+      runTypeset();
+    }
   }
 
   typesetMath(targetElement) {
