@@ -177,11 +177,19 @@ class GuidedMathTutor {
 
   formatTextWithMathProtection(text) {
     const mathTokens = [];
+    // Tangkap blok display ($$...$$ atau \[...\]) dan inline ($...$ atau \(...\))
     const protectedText = text.replace(
       /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^\$\n]+?\$|\\\([\s\S]*?\\\))/g,
       (match) => {
         const token = `@@MATH_TOKEN_${mathTokens.length}@@`;
-        mathTokens.push(match);
+        // Normalisasi $...$ menjadi \(...\) dan $$...$$ menjadi \[...\] agar selalu ter-render MathJax
+        let normalizedMath = match;
+        if (match.startsWith("$$") && match.endsWith("$$")) {
+          normalizedMath = "\\[" + match.slice(2, -2) + "\\]";
+        } else if (match.startsWith("$") && match.endsWith("$")) {
+          normalizedMath = "\\(" + match.slice(1, -1) + "\\)";
+        }
+        mathTokens.push(normalizedMath);
         return token;
       }
     );
