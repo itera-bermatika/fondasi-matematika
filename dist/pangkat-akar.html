@@ -11,22 +11,19 @@
   <link rel="stylesheet" href="pecahan.css">
   <link rel="stylesheet" href="pangkat-akar.css">
   <link rel="stylesheet" href="equations.css?v=20261020-stix2">
-  
   <link rel="stylesheet" href="tutor.css">
   <script defer src="pangkat-akar.js"></script>
   <script defer src="equations.js?v=20261020-stix2"></script>
   <script defer src="mathjax-config.js?v=20261020-stix2"></script>
   <script defer src="vendor/mathjax/tex-mml-svg.js"></script>
   <script defer src="tutor.js"></script>
-<link rel="stylesheet" href="navigation.css?v=20261023-completion"></head>
+  <script defer src="reading-completion.js?v=20261023"></script>
+  <link rel="stylesheet" href="navigation.css?v=20261023-completion">
+</head>
 <body>
   <a class="skip" href="#isi">Langsung ke isi</a>
 
-  <header><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-copy">ITERA BERMATIKA<small>Pangkat dan Akar</small></span></a><nav aria-label="Navigasi utama">
-      <a class="nav-map" href="index.html#peta" aria-label="Peta belajar">Peta<span class="nav-map-long"> belajar</span></a>
-      <a id="primary-reading-link" class="nav-cta" href="index.html#bacaan" aria-label="Lanjut ke Memahami Tanda Sama Dengan" title="Lanjut ke Memahami Tanda Sama Dengan">Lanjut →</a>
-      
-    <a class="nav-home" href="https://itera-bermatika.github.io/">Beranda ITERA</a></nav></header>
+  <header><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-copy">ITERA BERMATIKA<small>Pangkat dan Akar</small></span></a><nav aria-label="Navigasi utama"><a class="nav-map" href="index.html#peta" aria-label="Peta belajar">Peta<span class="nav-map-long"> belajar</span></a><a id="primary-reading-link" class="nav-cta" href="index.html#bacaan" aria-label="Lanjut ke Memahami Tanda Sama Dengan" title="Lanjut ke Memahami Tanda Sama Dengan">Lanjut →</a><a class="nav-home" href="https://itera-bermatika.github.io/">Beranda ITERA</a></nav></header>
 
   <main class="reader-wrap">
     <aside>
@@ -224,26 +221,19 @@
         <p><strong>Berguna untuk:</strong> bentuk aljabar, fungsi kuadrat, eksponensial, serta perhitungan dalam kalkulus. Pangkat pecahan dan sifat akar lebih lanjut dibahas pada <a href="bentuk-akar.html">Bentuk Akar dan Pangkat Rasional</a>, setelah kamu mempelajari distributif dan faktorisasi.</p>
       </section>
 
-      
-
-      
-        
-        
-      
-
-      
-    <div class="book-context" aria-label="Konteks buku"><p><a href="pengayaan-buku.html#bab-4">Coba konteks buku bab 4: Pangkat, Akar, dan Bentuk Radikal →</a></p></div><div class="reading-completion"><button id="complete" class="button">Tandai bacaan selesai ✓</button><p id="complete-note" role="status"></p></div><!-- reading-order:start --><nav class="reading-navigation chapter-nav" aria-label="Urutan bacaan"><a data-reading-prev href="urutan-operasi.html"><small>SEBELUMNYA</small>← Urutan Operasi dan Tanda Kurung</a><a data-reading-next href="index.html#bacaan"><small>SELANJUTNYA</small>Memahami Tanda Sama Dengan →</a></nav><!-- reading-order:end --></article>
+      <div class="book-context" aria-label="Konteks buku"><p><a href="pengayaan-buku.html#bab-4">Coba konteks buku bab 4: Pangkat, Akar, dan Bentuk Radikal →</a></p></div><div class="reading-completion"><button id="complete" class="button" type="button" data-reading-complete data-storage-key="fondasi-reading-pangkat-akar-complete" aria-pressed="false">Tandai bacaan selesai ✓</button><p id="complete-note" role="status"></p></div><!-- reading-order:start --><nav class="reading-navigation chapter-nav" aria-label="Urutan bacaan"><a data-reading-prev href="urutan-operasi.html"><small>SEBELUMNYA</small>← Urutan Operasi dan Tanda Kurung</a><a data-reading-next href="index.html#bacaan"><small>SELANJUTNYA</small>Memahami Tanda Sama Dengan →</a></nav><!-- reading-order:end -->
+    </article>
   </main>
 
   <footer class="site-footer"><span>Tri Utomo · Institut Teknologi Sumatera</span><span>Bacaan Prekalkulus · ITERA Bermatika</span><a href="https://github.com/itera-bermatika/fondasi-matematika/issues" target="_blank" rel="noopener">Kirim koreksi ↗</a></footer>
 
-  <!-- AI Guided Learning Drawer -->
+  <!-- AI Guided Learning Drawer (menggunakan <div> agar tetap hanya ada 1 <aside> di halaman) -->
   <button id="tutor-fab" class="tutor-fab" type="button" aria-expanded="false" aria-controls="tutor-drawer" title="Buka Tutor Socratic">
     <span class="tutor-fab-icon" aria-hidden="true">✦</span>
     <span class="tutor-fab-label">Tutor AI</span>
   </button>
 
-  <aside id="tutor-drawer" class="tutor-drawer" aria-label="Tutor Socratic AI" aria-hidden="true">
+  <div id="tutor-drawer" class="tutor-drawer" role="dialog" aria-label="Tutor Socratic AI" aria-hidden="true">
     <div class="tutor-drawer-header">
       <div>
         <div class="tutor-drawer-title">Tutor Socratic · Pangkat &amp; Akar</div>
@@ -267,7 +257,7 @@
       <textarea id="chat-input" class="tutor-input" rows="1" placeholder="Tulis pertanyaan atau langkah pengerjaanmu…" aria-label="Pesan untuk Tutor AI"></textarea>
       <button id="chat-send-btn" class="tutor-send-btn" type="button">Kirim</button>
     </div>
-  </aside>
+  </div>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
