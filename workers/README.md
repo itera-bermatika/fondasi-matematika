@@ -14,16 +14,26 @@ Jalankan `node --test tests/tutor.test.cjs tests/tutor-worker.test.mjs` dari aka
 
 Untuk publikasi Worker melalui dashboard: buka layanan `tutor-fondasi-matematika`, ganti seluruh worker.js dengan isi tutor-worker.mjs, periksa No Problems/preview, lalu Deploy. Pertahankan secret dan variable yang sudah ada. Uji dari halaman website yang diizinkan; kunjungan langsung GET ke URL Worker memang bukan endpoint percakapan.
 
-Versi yang aktif setelah penambahan profil Grup 14 Desember 2026: `efc56808` (Cloudflare). Salinan editor sudah diverifikasi melalui clipboard terhadap sumber yang diuji. Tidak ada perubahan pada secret.
+Versi yang aktif setelah penambahan profil Grup 14 Desember 2026: `a0007992` (Cloudflare). Salinan editor sudah diverifikasi melalui clipboard terhadap sumber yang diuji. Tidak ada perubahan pada secret.
 
 ## Kontrak dan batas
 
 POST JSON berisi message (maksimal 2.000 karakter), chapterTitle, chapterContext, profile, dan history. Riwayat dipertahankan sebagai maksimal empat pasangan user/model, total maksimal 12.000 karakter; entri yang rusak atau terlalu panjang tidak dikirim. Client membatasi pesan biasa ke 1.900 karakter untuk menyediakan ruang label fokus.
 
-Balasan sukses: mode dan reply. Jawaban harus mempunyai finishReason STOP dan JSON sah. Jawaban terpotong, terblokir, kosong atau tidak sesuai format tidak dipulihkan sebagai klaim matematika. Tidak ada percobaan ulang otomatis yang menggandakan panggilan model.
+Balasan sukses: mode dan reply. Jawaban harus mempunyai finishReason STOP dan JSON sah. Jawaban terpotong, terblokir, kosong atau tidak sesuai format tidak dipulihkan sebagai klaim matematika. Tidak ada pengulangan otomatis pada model yang sama. Jika model utama menolak dengan 429, tersedia satu perpindahan terbatas ke model cadangan dengan prompt, riwayat dan deadline yang sama.
 
 Deadline Worker 25 detik, browser 30 detik. Header Server-Timing membedakan durasi Gemini dan total Worker; tidak menyimpan isi percakapan. Response tidak di-cache; hanya preflight CORS yang dapat di-cache. Pengujian terminal pada audit ditolak lapisan Cloudflare, sedangkan pengujian browser Edge berhasil.
 
 Untuk Bilangan, prompt menyertakan contoh jawaban berformat JSON dan rumus $...$ agar tutor ringan tetap konsisten menulis notasi. Varian ringan dipilih setelah uji konsep dan koreksi langkah; Pangkat/Akar tetap memakai Flash dengan penalaran LOW.
 
 Profil ring mengikuti konvensi gelanggang umum tanpa kewajiban satuan dan homomorfisme umum tanpa kewajiban unital. Penguatan mencakup ideal dua sisi, kuosien bebas wakil, pembagi nol, syarat koefisien polinomial, ketaktereduksian, derajat ekstensi dan lapangan hingga. Fakta akar fondasi hanya diterapkan pada profil foundation.
+
+## Pemulihan kuota — 14 Desember 2026
+
+Jika pemilihan model menggunakan default, 429 pada Flash memicu satu percobaan Flash Lite. Bilangan yang sudah memakai Lite tidak diulang. Error input, jawaban terpotong, dan kegagalan selain 429 tidak memicu perpindahan. Semua percobaan berbagi deadline 25 detik; jumlah maksimal dua panggilan. Header X-Tutor-Model menunjukkan model yang benar-benar menjawab.
+
+GEMINI_FALLBACK_MODEL opsional memilih cadangan lain; nilai none menonaktifkan perpindahan. Jika GEMINI_MODEL ditentukan secara eksplisit, cadangan default tidak dipakai kecuali GEMINI_FALLBACK_MODEL juga ditentukan. Keterangan batas harian dan RetryInfo dipakai untuk pesan yang lebih sesuai, tanpa menampilkan detail proyek/provider.
+
+AI Studio proyek Bacaan Interaktif menampilkan Free tier, Flash 20 RPD (puncak 23/20), Lite 500 RPD (puncak 22/500) pada rentang 28 hari saat diperiksa. Ini adalah snapshot akun, bukan janji kuota permanen. Panduan resmi: https://ai.google.dev/gemini-api/docs/rate-limits. Kuota berlaku per proyek dan per model; mengganti API key dalam proyek sama tidak menambah kuota.
+
+24 tes client/Worker lulus. Uji situs publik Grup Bab 3 berhasil memakai gemini-3.5-flash-lite: Makna Definisi 1561 ms, koreksi bilangan ganjil sebagai subgrup 3028 ms. Secret, billing, profil pedagogi dan frontend tidak diubah.

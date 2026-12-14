@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import worker,{handleRequest,cleanHistory,parseReply,PROFILES} from '../workers/tutor-worker.mjs';
+import worker,{handleRequest,cleanHistory,parseReply,PROFILES,rateLimitReply} from '../workers/tutor-worker.mjs';
 const origin='https://itera-bermatika.github.io';
 const env={GEMINI_API_KEY:'test-only-key'};
 const req=body=>new Request('https://tutor.example/',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -79,4 +79,32 @@ test('ring profile follows book conventions without importing foundation root gu
  const prompt=payload.systemInstruction.parts[0].text;
  for(const concept of [/Struktur Aljabar II/,/tidak wajib melestarikan satuan/,/ideal dua sisi/,/derajat 4 ke atas/,/dimensi ruang vektor/,/tanpa bantuan baru/])assert.match(prompt,concept);
  assert.doesNotMatch(prompt,/Akar kuadrat utama dari A|D_4 berarti/);
+});
+
+test('quota refusal fails over once, preserving group prompt, history and deadline signal',async()=>{
+ const calls=[];
+ const r=await handleRequest(req({profile:'group',chapterTitle:'Bab 3: Subgrup',message:'Mengapa harus tak kosong?',history:pair(1)}),env,async(url,opts)=>{
+  calls.push({url,opts,payload:JSON.parse(opts.body)});
+  return calls.length===1?Response.json({error:{message:'daily quota'}},{status:429}):Response.json({...candidate(),modelVersion:'gemini-3.5-flash-lite'});
+ });
+ assert.equal(r.status,200);assert.equal(calls.length,2);assert.match(calls[0].url,/gemini-3.5-flash:/);assert.match(calls[1].url,/gemini-3.5-flash-lite:/);
+ assert.deepEqual(calls[0].payload,calls[1].payload);assert.equal(calls[0].opts.signal,calls[1].opts.signal);assert.match(calls[1].payload.systemInstruction.parts[0].text,/Teori Grup/);
+ assert.equal(r.headers.get('X-Tutor-Model'),'gemini-3.5-flash-lite');
+});
+test('failover is bounded, never retries Lite itself, and respects custom model or explicit disable',async()=>{
+ for(const config of [env,{...env,GEMINI_MODEL:'chosen-model'},{...env,GEMINI_FALLBACK_MODEL:'none'}]){
+  let calls=0;const r=await handleRequest(req({message:'test'}),config,async()=>{calls++;return Response.json({error:{message:'quota'}},{status:429});});
+  assert.equal(r.status,429);assert.equal(calls,config===env?2:1);
+ }
+ let calls=0;await handleRequest(req({message:'test',chapterTitle:'Bilangan dan Garis Bilangan'}),env,async()=>{calls++;return Response.json({error:{}},{status:429});});assert.equal(calls,1);
+});
+test('syntax errors, malformed answers and success never cause model failover',async()=>{
+ for(const [status,data] of [[400,{error:{message:'bad input'}}],[200,candidate()],[200,candidate(undefined,'MAX_TOKENS')]]){
+  let calls=0;await handleRequest(req({message:'test'}),env,async()=>{calls++;return Response.json(data,{status});});assert.equal(calls,1);
+ }
+});
+test('quota guidance distinguishes daily exhaustion and retry delay without exposing provider details',()=>{
+ const detail={error:{message:'private project identifier',details:[{'@type':'type.googleapis.com/google.rpc.QuotaFailure',violations:[{quotaId:'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}]},{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'42.1s'}]}};
+ const daily=rateLimitReply(detail);assert.equal(daily.limitType,'daily');assert.equal(daily.retryAfterSeconds,43);assert.match(daily.error,/Kuota harian/);assert(!JSON.stringify(daily).includes('private'));
+ const minute=rateLimitReply({error:{details:[{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'6s'}]}});assert.match(minute.error,/6 detik/);assert.equal(minute.limitType,'unspecified');
 });
