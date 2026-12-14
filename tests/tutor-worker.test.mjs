@@ -7,7 +7,7 @@ const req=body=>new Request('https://tutor.example/',{method:'POST',headers:{Ori
 const candidate=(reply={mode:'hint',reply:'Contoh sederhana: \\(2+3=5\\).'},finishReason='STOP')=>({candidates:[{finishReason,content:{parts:[{text:JSON.stringify(reply)}]}}]});
 const pair=i=>[{role:'user',parts:[{text:'Soal '+i}]},{role:'model',parts:[{text:'Petunjuk '+i}]}];
 test('foundation profile helps before demanding formal proof and group has a separate conceptual profile',()=>{
- assert.deepEqual(Object.keys(PROFILES),['foundation','group']); assert.match(PROFILES.foundation,/contoh terselesaikan/);assert.match(PROFILES.foundation,/belum melihat|tidak dikirim/);
+ assert.deepEqual(Object.keys(PROFILES),['foundation','group','ring']); assert.match(PROFILES.foundation,/contoh terselesaikan/);assert.match(PROFILES.foundation,/belum melihat|tidak dikirim/);
 });
 test('bounded history preserves complete pairs and rejects malformed or oversized turns',()=>{
  const h=cleanHistory([null,{role:'model',parts:[{text:'orphan'}]},...Array.from({length:20},(_,i)=>pair(i)).flat()]);
@@ -70,4 +70,13 @@ test('group profile uses conceptual proof guidance and never the foundation prom
  for(const concept of [/contoh penyangkal/,/kuantor/,/subgrup normal/,/pemahaman konseptual/,/tanpa bantuan baru/])assert.match(prompt,concept);
  assert.doesNotMatch(prompt,/Jangan mengawali dengan aksioma/);
  assert.equal(payload.generationConfig.thinkingConfig.thinkingLevel,'LOW');
+});
+
+test('ring profile follows book conventions without importing foundation root guidance',async()=>{
+ let payload;
+ const r=await handleRequest(req({profile:'ring',chapterTitle:'Ekstensi lapangan: menambahkan akar',message:'Apakah homomorfisme harus mempertahankan satuan?'}),env,async(url,opts)=>{payload=JSON.parse(opts.body);return Response.json(candidate());});
+ assert.equal(r.status,200);
+ const prompt=payload.systemInstruction.parts[0].text;
+ for(const concept of [/Struktur Aljabar II/,/tidak wajib melestarikan satuan/,/ideal dua sisi/,/derajat 4 ke atas/,/dimensi ruang vektor/,/tanpa bantuan baru/])assert.match(prompt,concept);
+ assert.doesNotMatch(prompt,/Akar kuadrat utama dari A|D_4 berarti/);
 });

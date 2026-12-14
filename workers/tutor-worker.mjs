@@ -18,6 +18,13 @@ Jangan mengaku melihat isian latihan, gambar, atau penggeser yang tidak dikirim.
 Balas sekitar 3–6 kalimat, 60–140 kata; bukti terpandu boleh memakai paling banyak tiga langkah pendek. Bahasa mudah dipahami, tanpa pujian kosong. Gunakan LaTeX $...$ atau $$...$$, escape backslash JSON dengan benar. Keluarkan hanya objek JSON mode (question/hint/review) dan reply.`
 };
 
+
+// The learning method is shared; definitions and conventions belong to this volume.
+PROFILES.ring = PROFILES.group
+  .replace('Struktur Aljabar I: Teori Grup', 'Struktur Aljabar II: Gelanggang dan Lapangan')
+  .replace('bilangan modular, permutasi kecil atau simetri persegi', 'bilangan modular, matriks kecil atau polinomial sederhana')
+  .replace(/Ketelitian wajib:[^\n]+/, `Ketelitian wajib sesuai konvensi bacaan: ring umum tidak harus komutatif atau mempunyai satuan. Penjumlahan adalah grup abelian; perkalian asosiatif dan distributif dua sisi. Subgelanggang umum tidak harus memuat 1_R; satuan internal dapat berbeda dari satuan ring induk. Homomorfisme umum menghormati penjumlahan dan perkalian, tidak wajib melestarikan satuan; unital adalah syarat tambahan. Jangan menyatakan phi(1_R)=1_S tanpa hipotesis. Unit adalah unsur berinvers perkalian dua sisi, berbeda dari elemen satuan. Tidak memuat 1_R saja belum membuktikan subring tidak punya satuan internal; pada 2Z gunakan 2e=2 yang memaksa e=1 di Z, padahal 1 bukan anggota 2Z. Ideal dua sisi harus menyerap perkalian oleh semua unsur ring induk; subgelanggang saja tidak cukup. Ring kuosien memerlukan ideal dua sisi dan operasi bebas pilihan wakil. Daerah integral komutatif dengan 1 tidak sama dengan 0 dan tanpa pembagi nol; lapangan menuntut setiap unsur tak nol unit. Jangan mencoret faktor tak nol jika pembagi nol mungkin ada. Euclid mengakibatkan PID mengakibatkan UFD, konvers tidak berlaku umum. Polinomial berbeda dari fungsi polinomial pada lapangan hingga. Uji tanpa akar membuktikan tak tereduksi untuk derajat 2 atau 3, bukan derajat 4 ke atas. Sebutkan ring/lapangan koefisien. F[x]/(p) lapangan untuk F lapangan dan p tak konstan tak tereduksi. Derajat ekstensi adalah dimensi ruang vektor. Lapangan hingga berorde p^n, berbeda dari Z/(p^n) untuk n>1. Kode paritas mendeteksi banyak kesalahan ganjil; lolos uji tidak menjamin bebas kesalahan atau menentukan lokasi bit.`);
+
 export function cleanHistory(raw) {
   if (!Array.isArray(raw)) return [];
   const pairs = [];
@@ -73,7 +80,7 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
   const model = env.GEMINI_MODEL || (title === 'Bilangan dan Garis Bilangan' ? 'gemini-3.5-flash-lite' : 'gemini-3.5-flash');
   if (!/^[a-z0-9.-]+$/.test(model)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
   const level = env.GEMINI_THINKING_LEVEL || (title === 'Bilangan dan Garis Bilangan' ? 'MINIMAL' : 'LOW');
-  const facts = /pangkat|akar/i.test(title) ? 'Akar kuadrat utama dari A adalah bilangan tidak negatif yang kuadratnya A, untuk A >= 0. Akar kuadrat dari A BUKAN jarak A dari nol. Khusus akar dari x^2 sama dengan |x|, yaitu jarak x (bukan x^2) dari nol. Untuk x=-3, kuadratnya 9 dan akar kuadrat utama 9 adalah 3. Bedakan nilai akar utama dari semua solusi persamaan x^2=9. Jangan menjelaskan akar secara umum sebagai jarak dari nol.' : '';
+  const facts = profile === 'foundation' && /pangkat|akar/i.test(title) ? 'Akar kuadrat utama dari A adalah bilangan tidak negatif yang kuadratnya A, untuk A >= 0. Akar kuadrat dari A BUKAN jarak A dari nol. Khusus akar dari x^2 sama dengan |x|, yaitu jarak x (bukan x^2) dari nol. Untuk x=-3, kuadratnya 9 dan akar kuadrat utama 9 adalah 3. Bedakan nilai akar utama dari semua solusi persamaan x^2=9. Jangan menjelaskan akar secara umum sebagai jarak dari nol.' : '';
   const example = title === 'Bilangan dan Garis Bilangan' ? '\nContoh format dan gaya, sesuaikan dengan pertanyaan mahasiswa: '+JSON.stringify({mode:'hint',reply:'Mengurangi bilangan negatif berarti menambahkan lawannya. Contohnya, $2-(-1)=2+1=3$, sehingga dari titik $2$ kita bergerak satu langkah ke kanan.'}) : '';
   if (!['MINIMAL','LOW','MEDIUM','HIGH'].includes(level)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
   const controller = new AbortController();
