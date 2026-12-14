@@ -6,8 +6,8 @@ const env={GEMINI_API_KEY:'test-only-key'};
 const req=body=>new Request('https://tutor.example/',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
 const candidate=(reply={mode:'hint',reply:'Contoh sederhana: \\(2+3=5\\).'},finishReason='STOP')=>({candidates:[{finishReason,content:{parts:[{text:JSON.stringify(reply)}]}}]});
 const pair=i=>[{role:'user',parts:[{text:'Soal '+i}]},{role:'model',parts:[{text:'Petunjuk '+i}]}];
-test('foundation profile helps before demanding formal proof and is the only enabled profile',()=>{
- assert.deepEqual(Object.keys(PROFILES),['foundation']); assert.match(PROFILES.foundation,/contoh terselesaikan/);assert.match(PROFILES.foundation,/belum melihat|tidak dikirim/);
+test('foundation profile helps before demanding formal proof and group has a separate conceptual profile',()=>{
+ assert.deepEqual(Object.keys(PROFILES),['foundation','group']); assert.match(PROFILES.foundation,/contoh terselesaikan/);assert.match(PROFILES.foundation,/belum melihat|tidak dikirim/);
 });
 test('bounded history preserves complete pairs and rejects malformed or oversized turns',()=>{
  const h=cleanHistory([null,{role:'model',parts:[{text:'orphan'}]},...Array.from({length:20},(_,i)=>pair(i)).flat()]);
@@ -59,4 +59,15 @@ test('diagnostic header reports the provider model version when an alias changes
  const data=candidate();data.modelVersion='gemini-3.6-flash';
  const r=await handleRequest(req({message:'test',chapterTitle:'Pangkat dan Akar'}),env,async()=>Response.json(data));
  assert.equal(r.headers.get('X-Tutor-Model'),'gemini-3.6-flash');assert.match(r.headers.get('Access-Control-Expose-Headers'),/X-Tutor-Model/);
+});
+
+
+test('group profile uses conceptual proof guidance and never the foundation prompt',async()=>{
+ let payload;
+ const r=await handleRequest(req({profile:'group',chapterTitle:'Bab 10: Subgrup Normal dan Grup Kuosien',chapterContext:'Koset dan operasi wakil.',message:'Mengapa harus normal?'}),env,async(url,opts)=>{payload=JSON.parse(opts.body);assert.match(url,/gemini-3.5-flash:/);return Response.json(candidate());});
+ assert.equal(r.status,200);
+ const prompt=payload.systemInstruction.parts[0].text;
+ for(const concept of [/contoh penyangkal/,/kuantor/,/subgrup normal/,/pemahaman konseptual/,/tanpa bantuan baru/])assert.match(prompt,concept);
+ assert.doesNotMatch(prompt,/Jangan mengawali dengan aksioma/);
+ assert.equal(payload.generationConfig.thinkingConfig.thinkingLevel,'LOW');
 });
