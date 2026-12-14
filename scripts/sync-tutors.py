@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 START, END = '<!-- foundation-tutor:start -->', '<!-- foundation-tutor:end -->'
-VERSION = '20261214-all-topics'
+VERSION = '20261214-quota-50'
 
 
 def render(source, page, config):

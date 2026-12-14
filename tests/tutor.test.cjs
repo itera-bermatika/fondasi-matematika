@@ -49,3 +49,22 @@ test('switching chapters detaches old handlers and keeps separate session histor
  let sends=0;b.handleSend=()=>{sends++};for(const fn of input.listeners.get('keydown'))fn({key:'Enter',shiftKey:false,isComposing:false,preventDefault(){}});assert.equal(sends,1);b.destroy();
  const restored=new SimpleTutor({storageId:'pengayaan-buku.html#bab-1'});assert.equal(restored.history[0].parts[0].text,'Pertanyaan A');restored.destroy();
 });
+
+
+test('local exhausted quota and cooldown block sends; Reset conversation preserves allowance and identity',async t=>{
+ const c=client();c.clientId='test-id';c.usage={remaining:0,limit:50,resetAt:new Date(Date.now()+3600000).toISOString()};
+ t.mock.method(globalThis,'fetch',async()=>{throw Error('must not call')});
+ await c.handleSend('test');assert.match(c.messages.at(-1).text,/Jatah/);assert.equal(c.history.length,0);
+ const quota=c.usage;c.resetSession();assert.equal(c.usage,quota);assert.equal(c.clientId,'test-id');
+ c.usage={remaining:49,limit:50,resetAt:new Date(Date.now()+3600000).toISOString(),cooldownUntil:Date.now()+10000};await c.handleSend('test');assert.match(c.messages.at(-1).text,/Tunggu/);
+});
+test('one persistent browser identity is shared across topic instances and quota refresh sends no prompt',async t=>{
+ const store=new Map(),oldId=Tutor.clientId,oldStorage=globalThis.localStorage,oldDoc=globalThis.document;
+ delete Tutor.clientId;globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};
+ const status={textContent:''};globalThis.document={getElementById:id=>id==='tutor-usage'?status:null};
+ t.after(()=>{Tutor.clientId=oldId;if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;if(oldDoc===undefined)delete globalThis.document;else globalThis.document=oldDoc;});
+ const first=Tutor.getClientId();delete Tutor.clientId;assert.equal(Tutor.getClientId(),first);
+ const c=client();c.clientId=first;c.usageReadSerial=0;
+ t.mock.method(globalThis,'fetch',async(_,opts)=>{const body=JSON.parse(opts.body);assert.equal(body.action,'usage');assert.equal(body.clientId,first);assert.equal(body.message,undefined);return Response.json({usage:{limit:50,remaining:43,used:7,resetAt:new Date(Date.now()+3600000).toISOString(),cooldownSeconds:0}});});
+ await c.refreshUsage();assert.equal(c.usage.remaining,43);assert.match(status.textContent,/43\/50/);assert.equal(c.history.length,0);
+});

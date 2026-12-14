@@ -17,6 +17,7 @@
         <div id="tutor-topic-picker" class="tutor-topic-picker" hidden><label for="tutor-topic-select">Bab untuk tutor</label><select id="tutor-topic-select"></select></div>
         <div id="chat-messages" class="tutor-messages" data-no-equation role="log" aria-live="polite"></div>
         <div class="tutor-chips"><button class="tutor-chip" type="button" data-tutor-action="hint">Petunjuk Konsep</button><button class="tutor-chip" type="button" data-tutor-action="example">Contoh Sederhana</button><button class="tutor-chip" type="button" data-tutor-action="practice">Pertanyaan Uji</button><button class="tutor-chip" type="button" data-tutor-action="review">Cek Langkah</button></div>
+        <p id="tutor-usage" class="tutor-usage" role="status"></p>
         <p class="tutor-note">Tutor AI bisa keliru. Periksa kembali alasan dan hasilnya.</p>
         <form class="tutor-form"><textarea id="chat-input" maxlength="1900" rows="2" aria-label="Pertanyaan atau langkah untuk Tutor AI" placeholder="Tulis pertanyaan atau langkah pengerjaanmu…"></textarea><button id="tutor-cancel-btn" type="button" hidden>Batalkan</button><button id="chat-send-btn" type="submit">Kirim</button></form>
       </div>`;
@@ -37,6 +38,7 @@
       drawer.setAttribute('aria-hidden', String(!visible));
       toggle.setAttribute('aria-expanded', String(visible));
       document.body.classList.toggle('tutor-open', visible);
+      if(visible)document.dispatchEvent(new Event('tutor-usage-refresh'));
       if (focus) (visible ? input : toggle).focus();
     }
     function switchTopic(topic) {

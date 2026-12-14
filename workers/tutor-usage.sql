@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS tutor_usage (day TEXT NOT NULL, client_hash TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0 CHECK(used >= 0), last_sent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, client_hash));

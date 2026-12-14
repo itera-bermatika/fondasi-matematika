@@ -1,9 +1,10 @@
 import {test} from 'node:test';
+import {memoryDb} from './helpers/tutor-db.mjs';
 import assert from 'node:assert/strict';
 import worker,{handleRequest,cleanHistory,parseReply,PROFILES,rateLimitReply} from '../workers/tutor-worker.mjs';
 const origin='https://itera-bermatika.github.io';
-const env={GEMINI_API_KEY:'test-only-key'};
-const req=body=>new Request('https://tutor.example/',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const env={GEMINI_API_KEY:'test-only-key',TUTOR_USAGE:memoryDb()};
+const req=body=>new Request('https://tutor.example/',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({clientId:crypto.randomUUID(),...body})});
 const candidate=(reply={mode:'hint',reply:'Contoh sederhana: \\(2+3=5\\).'},finishReason='STOP')=>({candidates:[{finishReason,content:{parts:[{text:JSON.stringify(reply)}]}}]});
 const pair=i=>[{role:'user',parts:[{text:'Soal '+i}]},{role:'model',parts:[{text:'Petunjuk '+i}]}];
 test('foundation profile helps before demanding formal proof and group has a separate conceptual profile',()=>{

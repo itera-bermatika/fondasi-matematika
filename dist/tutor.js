@@ -16,6 +16,9 @@ class GuidedMathTutor {
     const pageSlug = window.location.pathname.split("/").pop() || "index";
     this.storageKey = `fondasi-tutor-history-${config.storageId || pageSlug}`;
 
+    this.clientId = GuidedMathTutor.getClientId();
+    this.usage = GuidedMathTutor.cachedUsage();
+    this.usageReadSerial = 0;
     this.history = this.loadHistory();
     this.isLoading = false;
     this.abortController = null;
@@ -49,6 +52,42 @@ class GuidedMathTutor {
     this.onCancel = () => this.cancelRequest();
     document.addEventListener('fondasi-mathjax-ready', this.onMathReady);
     document.getElementById('tutor-cancel-btn')?.addEventListener('click', this.onCancel);
+    this.onUsageRefresh = () => this.refreshUsage();
+    this.onUsageStorage = e => {if(e.key==='itera-tutor-usage'){this.usage=GuidedMathTutor.cachedUsage();this.renderUsage();}};
+    document.addEventListener('tutor-usage-refresh',this.onUsageRefresh);
+    window.addEventListener?.('storage',this.onUsageStorage);
+    this.renderUsage();
+  }
+
+  static getClientId() {
+    if(this.clientId)return this.clientId;
+    try {const stored=localStorage.getItem('itera-tutor-browser-id');if(/^[0-9a-f-]{36}$/i.test(stored||'')){this.clientId=stored;return stored;}}catch{}
+    this.clientId=crypto.randomUUID();
+    try {localStorage.setItem('itera-tutor-browser-id',this.clientId);}catch{}
+    return this.clientId;
+  }
+  static cachedUsage() {
+    try {const value=JSON.parse(localStorage.getItem('itera-tutor-usage'));return value&&Date.parse(value.resetAt)>Date.now()?value:null;}catch{return null;}
+  }
+  applyUsage(value) {
+    if(!value||!Number.isInteger(value.limit)||value.limit<1||value.limit>200||!Number.isInteger(value.remaining)||value.remaining<0||value.remaining>value.limit||!Number.isFinite(Date.parse(value.resetAt)))return;
+    this.usage={...value,cooldownUntil:Date.now()+Math.max(0,Math.min(15,Number(value.cooldownSeconds)||0))*1000};
+    try {localStorage.setItem('itera-tutor-usage',JSON.stringify(this.usage));}catch{}
+    this.renderUsage();
+  }
+  renderUsage() {
+    const element=document.getElementById('tutor-usage');if(!element)return;
+    const u=this.usage&&Date.parse(this.usage.resetAt)>Date.now()?this.usage:null;
+    element.textContent=u?`Jatah gabungan browser: ${u.remaining}/${u.limit} tersisa · reset 00.00 WIB.`:'Jatah harian berlaku bersama pada ketiga bacaan · reset 00.00 WIB.';
+  }
+  async refreshUsage() {
+    if(this.disposed||this.isLoading)return;
+    const serial=++this.usageReadSerial;this.usageController?.abort();const controller=new AbortController();this.usageController=controller;
+    const timer=setTimeout(()=>controller.abort(),5000);
+    try {
+      const response=await fetch(this.workerUrl,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({action:'usage',profile:this.profile,clientId:this.clientId})});
+      const data=await response.json();if(!this.disposed&&serial===this.usageReadSerial&&response.ok)this.applyUsage(data.usage);
+    }catch{}finally{clearTimeout(timer);}
   }
 
   autoResizeInput() {
@@ -146,6 +185,11 @@ class GuidedMathTutor {
     if (this.disposed || this.isLoading) return;
     const visibleText = String(prefilledText ?? this.inputElement?.value ?? '').trim();
     if (!visibleText) return;
+    const usage=this.usage&&Date.parse(this.usage.resetAt)>Date.now()?this.usage:null;
+    if(usage?.remaining===0){this.appendMessage('error','Jatah pertanyaan browser ini sudah habis. Jatah diperbarui pukul 00.00 WIB.',false);return;}
+    if(usage?.cooldownUntil>Date.now()){this.appendMessage('error',`Tunggu ${Math.ceil((usage.cooldownUntil-Date.now())/1000)} detik sebelum mengirim pertanyaan berikutnya.`,false);return;}
+    this.usageReadSerial=(this.usageReadSerial||0)+1;this.usageController?.abort();
+    this.clientId ||= GuidedMathTutor.getClientId();
     const payloadMessage = intentLabel ? `[Fokus: ${intentLabel}] ${visibleText}` : visibleText;
     if (payloadMessage.length > 2000) {
       this.appendMessage('error', 'Pesan terlalu panjang. Ringkas menjadi paling banyak 1.900 karakter agar soal dan langkahmu terkirim utuh.', false);
@@ -161,12 +205,13 @@ class GuidedMathTutor {
     try {
       const response = await fetch(this.workerUrl, {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
-        body:JSON.stringify({profile:this.profile,chapterTitle:this.chapterTitle,chapterContext:this.chapterContext,history:GuidedMathTutor.cleanHistory(this.history),message:payloadMessage})
+        body:JSON.stringify({clientId:this.clientId,profile:this.profile,chapterTitle:this.chapterTitle,chapterContext:this.chapterContext,history:GuidedMathTutor.cleanHistory(this.history),message:payloadMessage})
       });
       if (id !== this.requestSerial) return;
       let data;
       try { data = await response.json(); } catch { throw new Error('Server belum memberikan jawaban yang dapat dibaca. Silakan coba lagi.'); }
       if (id !== this.requestSerial) return;
+      this.applyUsage(data?.usage);
       if (!response.ok || data?.error) throw new Error(typeof data?.error==='string'?data.error:'Layanan tutor belum dapat menjawab. Silakan coba lagi.');
       if (!['question','hint','review'].includes(data?.mode) || typeof data?.reply!=='string' || !data.reply.trim() || data.reply.length>6000) throw new Error('Jawaban belum lengkap atau formatnya belum sesuai. Silakan coba lagi.');
       const elapsed = performance.now() - start;
@@ -355,6 +400,9 @@ class GuidedMathTutor {
 
   destroy() {
     this.disposed = true;
+    this.usageReadSerial++;this.usageController?.abort();
+    document.removeEventListener('tutor-usage-refresh',this.onUsageRefresh);
+    window.removeEventListener?.('storage',this.onUsageStorage);
     this.requestSerial++;
     this.abortController?.abort();
     this.abortController = null;

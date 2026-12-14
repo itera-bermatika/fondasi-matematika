@@ -66,12 +66,53 @@ export function rateLimitReply(data) {
     error:daily?'Kuota harian model tutor telah tercapai. Coba lagi setelah kuota direset; menunggu beberapa detik saja belum cukup.':retryAfterSeconds?`Layanan Gemini sedang membatasi permintaan. Tunggu setidaknya ${retryAfterSeconds} detik sebelum mencoba kembali.`:'Layanan Gemini sedang membatasi permintaan. Tunggu sebelum mencoba kembali; bila tetap terjadi, pengelola perlu memeriksa kuota model.'};
 }
 
+
+export const QUOTA_SCHEMA = `CREATE TABLE IF NOT EXISTS tutor_usage (day TEXT NOT NULL, client_hash TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0 CHECK(used >= 0), last_sent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, client_hash));`;
+export const QUOTA_CLAIM = `INSERT INTO tutor_usage(day,client_hash,used,last_sent) VALUES(?,?,1,?) ON CONFLICT(day,client_hash) DO UPDATE SET used=used+1,last_sent=excluded.last_sent WHERE used<? AND last_sent<=? RETURNING used,last_sent`;
+export function quotaDay(now=Date.now()) {
+  const day=new Date(now+7*3600000).toISOString().slice(0,10);
+  return {day,resetAt:new Date(Date.parse(day+'T00:00:00+07:00')+86400000).toISOString()};
+}
+export async function browserKey(clientId) {
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(clientId));
+  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+}
+export function quotaLimit(env) {
+  const n=Number(env.TUTOR_DAILY_LIMIT || 50);
+  if(!Number.isInteger(n)||n<1||n>200)throw Error('quota configuration');
+  return n;
+}
+export async function readQuota(db,key,limit,now=Date.now()) {
+  const {day,resetAt}=quotaDay(now);
+  const row=await db.prepare('SELECT used,last_sent FROM tutor_usage WHERE day=? AND client_hash=?').bind(day,key).first();
+  return {scope:'browser',limit,used:row?.used||0,remaining:Math.max(0,limit-(row?.used||0)),resetAt,cooldownSeconds:Math.max(0,Math.ceil(((row?.last_sent||0)+15000-now)/1000))};
+}
+export async function claimQuota(db,key,limit,now=Date.now()) {
+  const {day}=quotaDay(now);
+  const old=quotaDay(now-7*86400000).day;
+  await db.prepare('DELETE FROM tutor_usage WHERE day<?').bind(old).run();
+  const row=await db.prepare(QUOTA_CLAIM).bind(day,key,now,limit,now-15000).first();
+  return {accepted:!!row,day,usage:await readQuota(db,key,limit,now)};
+}
+export async function refundQuota(db,key,day) {
+  await db.prepare('UPDATE tutor_usage SET used=MAX(0,used-1) WHERE day=? AND client_hash=?').bind(day,key).run();
+}
+
 export async function handleRequest(request, env, upstream = fetch, timeoutMs = 25000) {
   const start = performance.now(), requestId = crypto.randomUUID();
   const origin = request.headers.get('Origin') || '';
   const cors = ORIGINS.has(origin) ? {'Access-Control-Allow-Origin':origin, 'Access-Control-Allow-Methods':'POST, OPTIONS', 'Access-Control-Allow-Headers':'Content-Type', 'Access-Control-Max-Age':'86400', 'Access-Control-Expose-Headers':'Server-Timing, X-Tutor-Request-Id, X-Tutor-Model', 'Vary':'Origin'} : {'Vary':'Origin'};
-  let geminiMs = 0, servedModel = '';
-  const respond = (body, status = 200) => new Response(body === null ? null : JSON.stringify(body), {status, headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Tutor-Request-Id':requestId,'X-Tutor-Model':servedModel,'Server-Timing':`gemini;dur=${geminiMs.toFixed(1)}, total;dur=${(performance.now()-start).toFixed(1)}`}});
+  let geminiMs = 0, servedModel = '', usage=null, reservation=null;
+  const respond = async (body,status=200) => {
+    if(reservation && status>=400){
+      const r=reservation;reservation=null;
+      try {await refundQuota(env.TUTOR_USAGE,r.key,r.day);usage=await readQuota(env.TUTOR_USAGE,r.key,r.limit);}
+      catch {usage=null;}
+    }
+    if(reservation && status<400){try {usage=await readQuota(env.TUTOR_USAGE,reservation.key,reservation.limit);} catch {usage=null;}}
+    const payload=body===null?null:{...body,...(usage?{usage}:{})};
+    return new Response(payload===null?null:JSON.stringify(payload),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Tutor-Request-Id':requestId,'X-Tutor-Model':servedModel,'Server-Timing':`gemini;dur=${geminiMs.toFixed(1)}, total;dur=${(performance.now()-start).toFixed(1)}`}});
+  };
   if (!ORIGINS.has(origin)) return respond({error:'Asal permintaan tidak diizinkan.',code:'ORIGIN'},403);
   if (request.method === 'OPTIONS') return respond(null,204);
   if (request.method !== 'POST') return respond({error:'Metode tidak diizinkan.',code:'METHOD'},405);
@@ -86,9 +127,16 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
   } catch { return respond({error:'Permintaan tidak dapat dibaca.',code:'INPUT'},400); }
   const profile = body.profile || 'foundation';
   if (typeof profile !== 'string' || !Object.hasOwn(PROFILES, profile)) return respond({error:'Profil tutor belum tersedia.',code:'PROFILE'},400);
-  if (typeof body.message !== 'string' || !body.message.trim() || body.message.length > 2000) return respond({error:'Tulis pesan antara 1 dan 2.000 karakter.',code:'INPUT'},400);
+  const usageOnly=body.action==='usage';
+  if(!usageOnly && (typeof body.message !== 'string' || !body.message.trim() || body.message.length > 2000)) return respond({error:'Tulis pesan antara 1 dan 2.000 karakter.',code:'INPUT'},400);
   const title = typeof body.chapterTitle === 'string' ? body.chapterTitle.slice(0,200) : 'Fondasi Matematika';
   const context = typeof body.chapterContext === 'string' ? body.chapterContext.slice(0,1500) : '';
+  if(typeof body.clientId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.clientId)) return respond({error:'Muat ulang laman untuk memperbarui pengenal browser tutor.',code:'CLIENT_ID'},400);
+  if(!env.TUTOR_USAGE?.prepare)return respond({error:'Penghitung jatah tutor belum siap. Coba lagi nanti.',code:'QUOTA_UNAVAILABLE'},503);
+  let key,limit;
+  try {key=await browserKey(body.clientId.toLowerCase());limit=quotaLimit(env);usage=await readQuota(env.TUTOR_USAGE,key,limit);}
+  catch {return respond({error:'Jatah tutor belum dapat diperiksa. Coba lagi nanti.',code:'QUOTA_UNAVAILABLE'},503);}
+  if(usageOnly)return respond({ok:true});
   if (!env.GEMINI_API_KEY) return respond({error:'Layanan tutor belum siap. Coba lagi nanti.',code:'CONFIG'},503);
   const model = env.GEMINI_MODEL || (title === 'Bilangan dan Garis Bilangan' ? 'gemini-3.5-flash-lite' : 'gemini-3.5-flash');
   if (!/^[a-z0-9.-]+$/.test(model)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
@@ -98,6 +146,11 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
   const facts = profile === 'foundation' && /pangkat|akar/i.test(title) ? 'Akar kuadrat utama dari A adalah bilangan tidak negatif yang kuadratnya A, untuk A >= 0. Akar kuadrat dari A BUKAN jarak A dari nol. Khusus akar dari x^2 sama dengan |x|, yaitu jarak x (bukan x^2) dari nol. Untuk x=-3, kuadratnya 9 dan akar kuadrat utama 9 adalah 3. Bedakan nilai akar utama dari semua solusi persamaan x^2=9. Jangan menjelaskan akar secara umum sebagai jarak dari nol.' : '';
   const example = title === 'Bilangan dan Garis Bilangan' ? '\nContoh format dan gaya, sesuaikan dengan pertanyaan mahasiswa: '+JSON.stringify({mode:'hint',reply:'Mengurangi bilangan negatif berarti menambahkan lawannya. Contohnya, $2-(-1)=2+1=3$, sehingga dari titik $2$ kita bergerak satu langkah ke kanan.'}) : '';
   if (!['MINIMAL','LOW','MEDIUM','HIGH'].includes(level)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
+  try {
+    const claim=await claimQuota(env.TUTOR_USAGE,key,limit);usage=claim.usage;
+    if(!claim.accepted)return respond({error:usage.remaining===0?'Jatah 50 pertanyaan browser ini untuk hari ini sudah habis. Jatah diperbarui pukul 00.00 WIB.'.replace('50',String(limit)):`Tunggu ${usage.cooldownSeconds} detik sebelum mengirim pertanyaan berikutnya.`,code:usage.remaining===0?'DAILY_LIMIT':'COOLDOWN'},429);
+    reservation={key,day:claim.day,limit};
+  } catch {return respond({error:'Jatah tutor belum dapat diperiksa. Coba lagi nanti.',code:'QUOTA_UNAVAILABLE'},503);}
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {

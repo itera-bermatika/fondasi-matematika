@@ -37,3 +37,7 @@ GEMINI_FALLBACK_MODEL opsional memilih cadangan lain; nilai none menonaktifkan p
 AI Studio proyek Bacaan Interaktif menampilkan Free tier, Flash 20 RPD (puncak 23/20), Lite 500 RPD (puncak 22/500) pada rentang 28 hari saat diperiksa. Ini adalah snapshot akun, bukan janji kuota permanen. Panduan resmi: https://ai.google.dev/gemini-api/docs/rate-limits. Kuota berlaku per proyek dan per model; mengganti API key dalam proyek sama tidak menambah kuota.
 
 24 tes client/Worker lulus. Uji situs publik Grup Bab 3 berhasil memakai gemini-3.5-flash-lite: Makna Definisi 1561 ms, koreksi bilangan ganjil sebagai subgrup 3028 ms. Secret, billing, profil pedagogi dan frontend tidak diubah.
+
+## Jatah tanpa login
+
+Binding D1 wajib TUTOR_USAGE dengan skema tutor-usage.sql. Batas default 50 pertanyaan berhasil per hari WIB per pengenal browser anonim, bersama untuk tiga profil; jeda kirim 15 detik. TUTOR_DAILY_LIMIT opsional 1–200. Simpan hanya digest ID, tanggal, jumlah dan waktu pengiriman; data lama dibersihkan setelah tujuh hari. Kegagalan layanan dikembalikan ke jatah. Endpoint action usage memeriksa sisa tanpa memanggil Gemini. Tanpa D1 atau clientId yang sah, Gemini tidak dipanggil. Ini batas anonim per browser, dapat dilewati dengan mengganti pengenal/perangkat; identitas mahasiswa yang kuat memerlukan login. Lihat docs/JATAH-TUTOR-2026-12-14.md.
