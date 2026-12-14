@@ -26,6 +26,10 @@ jobs:
       - uses: actions/checkout@v6
       - name: Periksa konsistensi urutan navigasi
         run: python3 scripts/sync-navigation.py --check
+      - name: Periksa tutor pada seluruh bahasan
+        run: |
+          python3 scripts/sync-tutors.py --check
+          python3 tests/tutor-rollout.test.py
       - name: Periksa pencegahan navigasi yang menyimpang
         run: python3 tests/navigation.test.py
       - name: Periksa penyimpanan status selesai bacaan

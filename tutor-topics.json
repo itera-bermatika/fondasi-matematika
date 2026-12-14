@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "profile": "foundation",
+  "workerUrl": "https://tutor-fondasi-matematika.tri-utomo.workers.dev",
+  "lessons": [
+    {
+      "href": "bilangan.html",
+      "title": "Bilangan dan Garis Bilangan",
+      "context": "Posisi dan urutan pada garis bilangan mendatar: nilai bertambah ke kanan. Bilangan negatif bukan jarak negatif. Nilai mutlak |x| adalah jarak x dari nol dan selalu tidak negatif. Bilangan berlawanan berjumlah nol. Pengurangan a-b berarti a+(-b); misalnya 2-(-3)=5. Gunakan garis bilangan atau suhu sebagai contoh, dan bedakan urutan dengan jarak."
+    },
+    {
+      "href": "bilangan-real.html",
+      "title": "Mengenali Bilangan Real",
+      "context": "Bilangan asli, bulat, rasional, irasional dan real. Dalam bacaan ini bilangan asli dimulai dari 1; nol bulat tetapi bukan asli. Rasional berbentuk p/q dengan p,q bulat dan q tidak nol; desimal berhenti atau akhirnya berulang adalah rasional. Akar dari bilangan kuadrat sempurna dapat rasional. Desimal pendekatan tidak sama dengan nilai tepat irasional. Di antara dua bilangan real berbeda ada bilangan real lain."
+    },
+    {
+      "href": "pecahan.html",
+      "title": "Pecahan: Bagian dan Nilai",
+      "context": "Pecahan a/b, b tidak nol, sebagai bagian dari satu keseluruhan yang sama, hasil pembagian dan bilangan pada garis bilangan. Bagian harus sama besar. Pembilang menghitung bagian dan penyebut menentukan ukuran bagian. Pecahan senilai tidak mengubah nilai ketika pembilang dan penyebut dikali bilangan sama yang tidak nol. Bedakan besar bagian dengan jumlah bagian dan perhatikan keseluruhan acuan."
+    },
+    {
+      "href": "operasi-pecahan.html",
+      "title": "Menjumlahkan dan Mengurangkan Pecahan",
+      "context": "Menjumlahkan dan mengurangkan pecahan dengan menyamakan ukuran bagian melalui penyebut bersama. a/b+c/d=(ad+bc)/(bd) untuk b,d bukan nol. Penyebut bukan dijumlahkan. Gunakan pecahan senilai dan satu keseluruhan yang sama; jelaskan alasan penyebut bersama sebelum prosedur. Pecahan negatif dan hasil dapat disederhanakan tanpa mengubah nilainya."
+    },
+    {
+      "href": "perkalian-pecahan.html",
+      "title": "Perkalian Pecahan: Bagian dari Suatu Bagian",
+      "context": "Perkalian pecahan sebagai bagian dari suatu bagian, model luas dan faktor skala. a/b kali c/d=ac/bd untuk penyebut tidak nol. Mengalikan bilangan positif dengan faktor antara 0 dan 1 memperkecil, sehingga perkalian tidak selalu memperbesar. Pencoretan sah pada faktor pembilang dan penyebut, bukan pada suku penjumlahan."
+    },
+    {
+      "href": "pembagian-pecahan.html",
+      "title": "Pembagian Pecahan: Berapa Kelompok yang Muat?",
+      "context": "Pembagian pecahan sebagai berapa kelompok berukuran tertentu yang termuat dan kebalikan perkalian. a/b dibagi c/d=ad/bc dengan b,d dan c tidak nol. Jelaskan arti membagi dengan pecahan melalui kelompok, jangan hanya menghafal balik-kali. Pembagian dengan nol tidak terdefinisi. Hasil boleh tidak bulat; bedakan jumlah kelompok dan ukuran kelompok."
+    },
+    {
+      "href": "urutan-operasi.html",
+      "title": "Urutan Operasi dan Tanda Kurung",
+      "context": "Pengelompokan dengan kurung dan garis pecahan; pangkat didahulukan, perkalian/pembagian setingkat dari kiri, penjumlahan/pengurangan setingkat dari kiri. Bedakan -3^2=-9 dengan (-3)^2=9. Setiap langkah mempertahankan nilai ekspresi. Gunakan contoh konkret dan jangan mengajarkan bahwa perkalian selalu mendahului pembagian."
+    },
+    {
+      "href": "pangkat-akar.html",
+      "title": "Pangkat dan Akar",
+      "context": "Pangkat bulat positif sebagai perkalian faktor sama. Bedakan (-a)^n dengan -a^n. Untuk a tidak nol, a^0=1 dan a^(-n)=1/a^n; 0^0 tidak dipakai dan pangkat negatif nol tidak terdefinisi. Aturan basis sama berlaku untuk perkalian/pembagian, bukan penjumlahan. Akar kuadrat utama A adalah bilangan tidak negatif yang kuadratnya A, bukan jarak A dari nol. sqrt(x^2)=|x|; sqrt(9)=3, sedangkan x^2=9 mempunyai solusi -3 dan 3."
+    },
+    {
+      "href": "index.html#bacaan",
+      "title": "Memahami Tanda Sama Dengan",
+      "context": "Kesetaraan dan tanda sama dengan sebagai dua nilai yang sama, bukan perintah untuk menghitung. Persamaan seperti x+3=7 benar pada nilai x tertentu. Operasi yang sama pada kedua ruas menjaga kesetaraan dengan syarat yang sesuai; pembagian oleh nol tidak sah. Model keseimbangan membantu memahami solusi. Periksa solusi dengan substitusi ke persamaan awal."
+    },
+    {
+      "href": "variabel-ekspresi.html",
+      "title": "Variabel dan Ekspresi Aljabar",
+      "context": "Variabel sebagai bilangan yang nilainya dapat berubah atau belum diketahui. Koefisien, konstanta, suku, ekspresi versus persamaan. 3x berarti 3 kali x, bukan menempelkan digit. Substitusi konsisten dengan tanda kurung untuk nilai negatif. Suku sejenis memiliki bagian variabel dan pangkat yang sama. Perhatikan domain, misalnya 1/(x-1) tidak terdefinisi pada x=1."
+    },
+    {
+      "href": "distributif.html",
+      "title": "Sifat Distributif dan Penyederhanaan Aljabar",
+      "context": "Sifat distributif a(b+c)=ab+ac, juga berlaku untuk pengali negatif. Tanda minus di depan kurung berarti mengalikan setiap suku dengan -1. Gabungkan hanya suku sejenis; x dan x^2 tidak sejenis. Bentuk berbeda dapat setara untuk semua nilai dalam domainnya. Jelaskan melalui pengelompokan atau luas sebelum aturan simbolik."
+    },
+    {
+      "href": "faktorisasi.html",
+      "title": "Faktorisasi: Dari Penjumlahan ke Perkalian",
+      "context": "Mengubah penjumlahan menjadi perkalian melalui faktor persekutuan dan distributif balik. Faktor persekutuan, selisih kuadrat a^2-b^2=(a-b)(a+b), serta pola kuadrat sederhana. Periksa dengan mengalikan kembali. Pencoretan pada pecahan aljabar hanya sah pada faktor; penyebut awal tetap tidak boleh nol walaupun bentuk disederhanakan."
+    },
+    {
+      "href": "bentuk-akar.html",
+      "title": "Bentuk Akar dan Pangkat Rasional",
+      "context": "Penyederhanaan akar dan pangkat rasional dalam bilangan real. Akar kuadrat utama tidak negatif; sqrt(x^2)=|x|. Sifat sqrt(ab)=sqrt(a)sqrt(b) memerlukan a,b tidak negatif dalam penggunaan real ini. Akar tidak distributif atas penjumlahan. Pangkat pecahan perlu memperhatikan akar genap/ganjil dan domain; penyebut pada pecahan tidak boleh nol. Rasionalisasi tidak mengubah nilai pada domain yang sah."
+    },
+    {
+      "href": "persamaan-linear.html",
+      "title": "Persamaan Linear Satu Variabel",
+      "context": "Persamaan linear satu variabel, operasi setara pada kedua ruas dan pemeriksaan substitusi. Ax+B=C dapat mempunyai satu solusi, tidak ada solusi atau semua bilangan dalam domain, bergantung koefisien. Jangan membagi oleh koefisien nol. Bedakan persamaan, identitas dan kontradiksi; terjemahkan konteks menjadi model dan periksa arti solusi."
+    },
+    {
+      "href": "persamaan-pecahan-akar.html",
+      "title": "Persamaan Pecahan dan Akar",
+      "context": "Persamaan berpenyebut dan berakar. Tulis domain awal: penyebut tidak nol dan radikan akar genap tidak negatif. Mengalikan penyebut dan menguadratkan dapat memerlukan syarat atau menambah kandidat solusi. Isolasi akar, periksa tanda ruas lain, lalu uji setiap kandidat pada persamaan awal. Jangan mengembalikan titik terlarang setelah pencoretan."
+    },
+    {
+      "href": "pertidaksamaan-linear.html",
+      "title": "Pertidaksamaan Linear Satu Variabel",
+      "context": "Himpunan solusi pertidaksamaan linear satu variabel, arah pada garis bilangan, batas terbuka/tertutup dan notasi interval. Menambah bilangan yang sama menjaga arah; mengalikan atau membagi dengan bilangan negatif membalik arah. Pembagian dengan nol tidak sah. Solusi dapat berupa interval, semua real atau kosong. Periksa nilai batas dan contoh nilai di dalam/luar solusi."
+    },
+    {
+      "href": "pertidaksamaan-majemuk.html",
+      "title": "Pertidaksamaan Majemuk dan Interval",
+      "context": "Dua syarat dengan dan (irisan, keduanya terpenuhi) atau atau (gabungan, minimal satu terpenuhi). Interval terbuka/tertutup, titik sentuh, himpunan kosong versus singleton. Arah tanda dibalik bila mengalikan atau membagi bilangan negatif. Gunakan satu nilai uji konkret untuk membedakan irisan dan gabungan; periksa batas yang ikut memenuhi."
+    },
+    {
+      "href": "nilai-mutlak.html",
+      "title": "Nilai Mutlak: Persamaan dan Pertidaksamaan",
+      "context": "Nilai mutlak sebagai jarak dan persamaan/pertidaksamaan nilai mutlak. |x-a| adalah jarak x dari a. Untuk r>0, |x-a|<r berarti a-r<x<a+r, sedangkan |x-a|>r berarti x<a-r atau x>a+r. Bedakan dan/atau, serta kasus r=0 atau r negatif. |x| tidak selalu x; gunakan definisi per bagian atau jarak."
+    },
+    {
+      "href": "pertidaksamaan-kuadrat.html",
+      "title": "Pertidaksamaan Kuadrat dan Tabel Tanda",
+      "context": "Himpunan solusi pertidaksamaan kuadrat melalui faktorisasi, titik kritis dan tabel tanda. Tanda pada setiap selang ditentukan faktor, bukan hanya tebakan di antara akar. Akar kembar tidak selalu mengubah tanda. Batas masuk untuk tanda tidak ketat jika ekspresi terdefinisi. Tidak ada akar real tidak otomatis berarti tidak ada solusi pertidaksamaan."
+    },
+    {
+      "href": "koordinat.html",
+      "title": "Koordinat Kartesius",
+      "context": "Bidang Kartesius: pasangan berurutan (x,y), sumbu mendatar dan tegak, titik asal, kuadran dan skala. Baca x dahulu lalu y. Tanda menentukan arah; titik pada sumbu tidak termasuk kuadran. Garis bantu mendatar berada pada ketinggian titik, garis bantu tegak pada posisi x titik. Jangan menukar pasangan koordinat."
+    },
+    {
+      "href": "jarak-titik-tengah.html",
+      "title": "Jarak Dua Titik dan Titik Tengah",
+      "context": "Jarak Euclidean antara (x1,y1) dan (x2,y2) adalah sqrt((x2-x1)^2+(y2-y1)^2), selalu tidak negatif. Titik tengah adalah ((x1+x2)/2,(y1+y2)/2). Gunakan Pythagoras dan perubahan koordinat. Jarak lurus bukan jumlah langkah mendatar dan tegak. Perhatikan satuan dan skala yang sama pada kedua sumbu."
+    },
+    {
+      "href": "garis.html",
+      "title": "Kemiringan dan Persamaan Garis",
+      "context": "Kemiringan m=(y2-y1)/(x2-x1) untuk x2 tidak sama dengan x1; arti perubahan y per perubahan x. Bentuk y=mx+b dan y-y1=m(x-x1). Garis vertikal x=k mempunyai kemiringan tidak terdefinisi, bukan nol; garis mendatar mempunyai kemiringan nol. Bedakan titik potong dan kemiringan; periksa titik pada persamaan."
+    },
+    {
+      "href": "fungsi.html",
+      "title": "Memahami Konsep Fungsi",
+      "context": "Fungsi memasangkan setiap anggota domain dengan tepat satu keluaran pada kodomain. Banyak masukan boleh memiliki keluaran yang sama. Domain, kodomain dan range berbeda; range bagian dari kodomain. Representasi tabel, diagram, rumus dan grafik serta uji garis vertikal. Tidak semua relasi merupakan fungsi, dan fungsi tidak harus diberi satu rumus."
+    },
+    {
+      "href": "domain-range.html",
+      "title": "Domain dan Range",
+      "context": "Domain sebagai masukan yang sah, range sebagai keluaran yang benar-benar dicapai, kodomain sebagai himpunan tujuan. Untuk rumus real, penyebut tidak nol, radikan akar genap tidak negatif, argumen logaritma positif. Perhatikan titik ujung terbuka/tertutup dan konteks fisik; range bukan otomatis kodomain atau semua real."
+    },
+    {
+      "href": "fungsi-per-bagian.html",
+      "title": "Fungsi dengan Aturan per Bagian",
+      "context": "Fungsi yang memakai rumus berbeda pada bagian domain berbeda. Pilih cabang berdasarkan nilai masukan dan syaratnya, bukan hasil keluaran. Periksa tanda <, <= dan titik batas. Syarat harus memberi tepat satu keluaran untuk setiap masukan domain. Nilai di batas dan limit sisi kiri/kanan adalah pertanyaan berbeda."
+    },
+    {
+      "href": "membaca-grafik.html",
+      "title": "Membaca Grafik Fungsi",
+      "context": "Membaca nilai fungsi, domain dan range dari grafik, bukan hanya bentuk rumus. Interval naik, turun dan konstan, titik maksimum/minimum serta ujung terbuka/tertutup. Bedakan posisi titik, tinggi keluaran dan kemiringan. Jangan menyimpulkan rumus persis atau sifat di luar bagian grafik yang diberikan."
+    },
+    {
+      "href": "komposisi-fungsi.html",
+      "title": "Operasi dan Komposisi Fungsi",
+      "context": "Operasi fungsi dan komposisi (f o g)(x)=f(g(x)); kerjakan fungsi dalam dahulu. Domain komposisi mensyaratkan x berada di domain g dan g(x) berada di domain f. Domain operasi irisan domain, dan pembagian juga memerlukan penyebut tidak nol. Komposisi umumnya tidak komutatif; perhatikan satuan pada proses bertahap."
+    },
+    {
+      "href": "fungsi-invers.html",
+      "title": "Memahami Fungsi Invers",
+      "context": "Fungsi invers membalik pasangan masukan/keluaran pada pemetaan yang sesuai. Satu-satu diperlukan untuk invers pada range; bijektif untuk invers pada kodomain penuh. f^(-1) bukan 1/f. Domain/range bertukar dan komposisi menghasilkan identitas pada domain yang sah. Restriksi domain dapat diperlukan, misalnya fungsi kuadrat."
+    },
+    {
+      "href": "transformasi-fungsi.html",
+      "title": "Transformasi Grafik Fungsi",
+      "context": "Transformasi grafik y=a f(b(x-h))+k: perubahan di dalam argumen memengaruhi masukan, di luar memengaruhi keluaran. Untuk b tidak nol, titik (u,f(u)) berpeta ke (h+u/b,k+a f(u)). Pergeseran mendatar f(x-h) ke kanan sebesar h, vertikal ke atas sebesar k; tanda negatif dapat mencerminkan. Jangan menyimpulkan perubahan di dalam sama arahnya dengan tanda yang terlihat."
+    },
+    {
+      "href": "fungsi-kuadrat.html",
+      "title": "Memahami Fungsi Kuadrat",
+      "context": "Fungsi kuadrat dengan koefisien x^2 tidak nol. Bentuk umum, puncak dan faktor; arah buka, sumbu simetri, akar dan diskriminan. Range bergantung arah buka dan puncak, juga domain yang dipilih. Akar nol/satu/dua real berbeda dari jumlah solusi pertidaksamaan. Model luas dan optimasi sederhana perlu domain fisik."
+    },
+    {
+      "href": "fungsi-polinomial.html",
+      "title": "Memahami Fungsi Polinomial",
+      "context": "Fungsi polinomial, derajat, koefisien utama, akar dan multiplisitas. Akar multiplisitas genap umumnya menyentuh tanpa mengubah tanda; ganjil mengubah tanda. Perilaku ujung ditentukan suku berpangkat tertinggi. Faktor nol menghubungkan akar dengan faktor. Dalam model kotak atau luas, domain fisik lebih sempit dari domain aljabarnya."
+    },
+    {
+      "href": "fungsi-rasional.html",
+      "title": "Memahami Fungsi Rasional",
+      "context": "Fungsi rasional P(x)/Q(x), Q(x) tidak nol. Akar penyebut menentukan titik terlarang. Faktor yang dicoret dapat menghasilkan lubang, bukan mengembalikan domain awal. Bedakan lubang, asimtot vertikal dan titik potong. Asimtot mendatar bukan batas yang tidak pernah boleh dilintasi. Periksa perilaku dan domain sebelum menyederhanakan."
+    },
+    {
+      "href": "fungsi-eksponensial.html",
+      "title": "Memahami Fungsi Eksponensial",
+      "context": "Fungsi b^x untuk b>0 dan b tidak sama dengan 1, masukan sebagai pangkat. Pertumbuhan/peluruhan bergantung basis; persentase pertumbuhan bekerja pada jumlah saat itu. Nilai keluaran dasar positif dan domain semua real, sebelum transformasi/konteks. Bedakan pertumbuhan eksponensial dengan penambahan jumlah tetap."
+    },
+    {
+      "href": "fungsi-logaritma.html",
+      "title": "Memahami Logaritma",
+      "context": "Logaritma log_b(x)=y ekuivalen b^y=x, dengan b>0, b tidak sama dengan 1 dan x>0. Logaritma invers fungsi eksponensial; domain positif, range semua real. Sifat hasil kali, pembagian dan pangkat membutuhkan argumen yang sah. log(a+b) bukan log(a)+log(b). Periksa basis dan domain sebelum manipulasi."
+    },
+    {
+      "href": "persamaan-eksponen-log.html",
+      "title": "Persamaan Eksponensial dan Logaritma",
+      "context": "Persamaan eksponensial dan logaritma, basis sama atau memakai logaritma yang sesuai. Semua argumen log harus positif dan basis sah. Sifat log tidak berlaku pada argumen terlarang; uji kandidat pada persamaan awal. Bedakan solusi real dan periode/jumlah bulat dalam konteks pertumbuhan; pembulatan ambang harus sesuai pertanyaan."
+    },
+    {
+      "href": "sudut-radian.html",
+      "title": "Sudut dan Radian",
+      "context": "Sudut sebagai putaran; radian = panjang busur/jari-jari. Satu putaran 2pi radian = 360 derajat. Konversi satuan konsisten, sudut negatif dan searah/berlawanan jarum jam, sudut koterminal berbeda kelipatan 2pi. Panjang busur s=r theta memakai theta dalam radian. Radian bukan satuan panjang."
+    },
+    {
+      "href": "lingkaran-satuan.html",
+      "title": "Lingkaran Satuan, Sinus dan Kosinus",
+      "context": "Lingkaran satuan dengan titik (cos theta,sin theta). Kosinus koordinat mendatar, sinus tegak; tanda bergantung kuadran. Sudut acuan dan nilai sudut istimewa, periodisitas 2pi. Identitas sin^2 theta+cos^2 theta=1. Bedakan satu sudut dari semua sudut koterminal dan perhatikan radian/derajat."
+    },
+    {
+      "href": "tangen.html",
+      "title": "Tangen dan Perbandingan Lainnya",
+      "context": "Tangen theta=sin theta/cos theta saat cos theta tidak nol. Tangen tidak terdefinisi pada pi/2+k pi, bukan nol. Tanda menurut kuadran, periode pi, dan kaitan kemiringan garis. Perbandingan sec, csc dan cot memerlukan penyebut yang tidak nol. Jangan mengabaikan domain ketika memakai identitas rasio."
+    },
+    {
+      "href": "grafik-trigonometri.html",
+      "title": "Grafik Sinus dan Kosinus",
+      "context": "Grafik sinus, kosinus dan tangen; amplitudo, garis tengah, periode dan pergeseran fase. Untuk a sin(b(x-h))+k atau kosinus, amplitudo |a| dan periode 2pi/|b| jika b bukan nol. Tangen berperiode pi/|b| dan tidak mempunyai amplitudo. Satuan sudut konsisten; bedakan pembatasan domain dan asimtot."
+    },
+    {
+      "href": "persamaan-trigonometri.html",
+      "title": "Persamaan Trigonometri Dasar",
+      "context": "Menyelesaikan persamaan trigonometri melalui nilai lingkaran satuan, identitas dan periodisitas. Solusi umum berbeda dari solusi pada interval tertentu. Fungsi invers memberi nilai utama saja, bukan semua solusi. Periksa ujung interval, domain dan kemungkinan solusi hilang karena pembagian dengan fungsi yang dapat nol."
+    },
+    {
+      "href": "identitas-trigonometri.html",
+      "title": "Identitas dan Rumus Trigonometri",
+      "context": "Identitas sin^2 x+cos^2 x=1, tangen sebagai rasio dan identitas dasar lain pada domain yang sah. Identitas benar untuk semua nilai domain, sedangkan persamaan dapat benar hanya pada solusi tertentu. Jangan membagi faktor yang mungkin nol tanpa memeriksa kasusnya. Mengubah bentuk bukan membuktikan dengan mengasumsikan kesimpulan."
+    },
+    {
+      "href": "trigonometri-invers.html",
+      "title": "Fungsi Trigonometri Invers",
+      "context": "Arcsin, arccos dan arctan sebagai invers pada domain yang dibatasi. arcsin keluaran [-pi/2,pi/2], arccos [0,pi], arctan (-pi/2,pi/2); argumen arcsin/arccos dalam [-1,1]. Sin^(-1) berarti arcsin dalam konteks ini, bukan 1/sin. Nilai utama tidak mewakili semua solusi persamaan trigonometri."
+    },
+    {
+      "href": "penerapan-trigonometri.html",
+      "title": "Penerapan Trigonometri pada Segitiga",
+      "context": "Pemodelan segitiga dan pengukuran dengan perbandingan trigonometri, aturan sinus/kosinus sesuai data. Tentukan arti sisi dan sudut serta satuan; gambar tidak selalu berskala. Kasus dua sisi dan sudut bukan apit dapat ambigu pada aturan sinus. Periksa apakah solusi geometris mungkin dan pembulatan sesuai kebutuhan."
+    },
+    {
+      "href": "laju-perubahan.html",
+      "title": "Laju Perubahan Rata-Rata",
+      "context": "Laju rata-rata adalah perubahan keluaran dibagi perubahan masukan pada interval tak nol; kemiringan garis sekan dan satuannya. Bedakan posisi, perpindahan, jarak, kecepatan rata-rata dan kelajuan rata-rata. Perpindahan nol tidak berarti benda diam. Tanda negatif menyatakan arah perubahan, bukan jarak negatif."
+    },
+    {
+      "href": "gagasan-limit.html",
+      "title": "Memahami Gagasan Limit",
+      "context": "Limit menggambarkan perilaku keluaran ketika masukan mendekati suatu titik, bukan selalu nilai fungsi tepat di titik itu. Limit dua sisi membutuhkan limit kiri dan kanan sama. Fungsi dapat tidak terdefinisi di titik tetapi mempunyai limit. Tabel/grafik memberi dugaan, bukan bukti untuk seluruh nilai; gunakan contoh sederhana dan bedakan mendekati dengan sama dengan."
+    },
+    {
+      "href": "limit-dasar.html",
+      "title": "Menghitung Limit Dasar",
+      "context": "Limit dasar: substitusi langsung bila sesuai, sifat limit, faktorisasi atau rasionalisasi untuk bentuk 0/0. 0/0 adalah bentuk tak tentu, bukan nilai limit. Penyederhanaan pada lingkungan berlubang dapat membantu limit tanpa menambah titik pada domain awal. Jika kiri/kanan berbeda, limit dua sisi tidak ada."
+    },
+    {
+      "href": "kekontinuan.html",
+      "title": "Kekontinuan Fungsi",
+      "context": "Fungsi kontinu di a memerlukan f(a) terdefinisi, limit x menuju a ada, dan keduanya sama. Bedakan diskontinuitas lubang, lompatan dan tak terbatas. Fungsi per bagian perlu limit kiri/kanan dan nilai pada titik sambung. Membuat perluasan kontinu bukan mengubah diam-diam fungsi awal."
+    },
+    {
+      "href": "limit-tak-hingga.html",
+      "title": "Limit Tak Hingga dan Perilaku di Tak Hingga",
+      "context": "Bedakan limit saat x menuju tak hingga dengan nilai fungsi menuju tak hingga dekat titik berhingga. Tak hingga bukan bilangan yang dapat disubstitusi seperti bilangan biasa. Tanda dan sisi pendekatan penting pada asimtot vertikal. Bandingkan derajat polinom untuk limit fungsi rasional di tak hingga dengan alasan yang sesuai."
+    },
+    {
+      "href": "garis-singgung.html",
+      "title": "Dari Garis Sekan ke Garis Singgung",
+      "context": "Dari garis sekan ke garis singgung melalui limit hasil bagi perubahan. Turunan f di a adalah limit (f(a+h)-f(a))/h saat h menuju 0, jika ada. h tidak nol pada hasil bagi sebelum limit. Kemiringan singgung berbeda dari nilai fungsi; turunan kiri/kanan harus cocok. Turunan menyatakan laju sesaat dengan satuan yang sesuai."
+    },
+    {
+      "href": "kesiapan-kalkulus.html",
+      "title": "Rangkuman dan Cek Kesiapan Kalkulus",
+      "context": "Rangkuman dan cek mandiri fondasi: bilangan, aljabar, domain, fungsi, grafik, trigonometri, laju dan limit. Bantu mengidentifikasi konsep yang belum dipahami melalui satu pertanyaan kecil atau satu langkah, lalu arahkan membaca ulang bagian terkait. Penanda selesai atau hasil latihan bukan bukti penguasaan/tes penempatan tervalidasi. Jangan mengaku mengetahui jawaban mahasiswa yang tidak dikirim."
+    },
+    {
+      "href": "latihan-lintas-bab.html",
+      "title": "Latihan Lintas Bab Prekalkulus",
+      "context": "Empat paket latihan penghubung konsep: bilangan/aljabar, fungsi/representasi, keluarga fungsi/trigonometri, serta laju/limit. Minta nomor paket, soal dan langkah mahasiswa sebelum menilai. Jelaskan pemilihan model, domain, satuan dan alasan setiap langkah. Beri petunjuk bertahap atau satu contoh serupa saat bingung. Hasil beberapa soal tidak mengukur penguasaan seluruh bab."
+    }
+  ],
+  "enrichment": [
+    {
+      "id": "bab-1",
+      "title": "Pengayaan Bab 1: Bahasa Matematika",
+      "context": "Wadah mula-mula berisi 10 L. Air masuk tetap 2 L/menit hingga kapasitas 30 L. Abaikan kebocoran.  V(t)=10+2t  berlaku untuk  0\\le t\\le10  menit. Angka  2  menyatakan laju, bukan volume awal. Pilihan masukan lab: 0 sampai 10 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-2",
+      "title": "Pengayaan Bab 2: Sistem Bilangan Riil",
+      "context": "Ukuran yang diterima adalah  20\\pm0{,}2  cm. Batas toleransi termasuk dalam rentang yang diterima. Ukuran diterima jika  |x-20|\\le0{,}2 , yaitu  19{,}8\\le x\\le20{,}2  cm. Selisih merupakan ukuran jarak, selalu tidak negatif. Pilihan masukan lab: 19.5 sampai 20.5 dengan langkah 0.1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-3",
+      "title": "Pengayaan Bab 3: Ekspresi Aljabar",
+      "context": "Persegi panjang mempunyai lebar  x  cm dan panjang  (x+3)  cm. Luas  x(x+3)=x^2+3x . Kedua bentuk menyatakan luas yang sama;  x  harus positif dalam model ini. Pilihan masukan lab: 1 sampai 10 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-4",
+      "title": "Pengayaan Bab 4: Pangkat dan Akar",
+      "context": "Sebuah persegi luasnya  9\\,\\mathrm{cm}^{2} . Semua panjang sisinya diperbesar dengan faktor  k . Panjang dikali  k  membuat luas dikali  k^2 . Sisi awal  3  cm menjadi  3k  cm. Pilihan masukan lab: 1 sampai 5 dengan langkah 0.5. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-5",
+      "title": "Pengayaan Bab 5: Persamaan",
+      "context": "Wadah berisi 8 L dan diisi tetap 2 L/menit hingga paling banyak 28 L. Dari  8+2t=V  diperoleh  t=\\frac{V-8}{2} . Target di bawah volume awal tidak dapat dicapai dengan proses pengisian ini. Pilihan masukan lab: 8 sampai 28 dengan langkah 2. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-6",
+      "title": "Pengayaan Bab 6: Pertidaksamaan",
+      "context": "Biaya tetap Rp12.000 ditambah Rp3.000 per paket. Setidaknya satu paket dibeli; jumlah paket bulat. Selesaikan  12\\,000+3\\,000n\\le B , lalu pilih bilangan bulat terbesar yang memenuhi. Sisa anggaran tidak menjadi pecahan paket. Pilihan masukan lab: 15000 sampai 30000 dengan langkah 1000. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-7",
+      "title": "Pengayaan Bab 7: Geometri Koordinat",
+      "context": " A=(1,2)  dan  B=(4,y)  pada denah. Setiap satuan koordinat mewakili  1  m. Jarak lurus  \\sqrt{3^2+(y-2)^2} . Rute mengikuti garis horizontal lalu vertikal mempunyai panjang  3+|y-2|  m. Pilihan masukan lab: 2 sampai 10 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-8",
+      "title": "Pengayaan Bab 8: Fungsi",
+      "context": "Biaya  C(n)=12\\,000+3\\,000n  rupiah untuk  n\\in\\{1,2,3,4,5\\} . Domain adalah lima bilangan bulat. Range adalah  \\{15\\,000,18\\,000,21\\,000,24\\,000,27\\,000\\} ; tidak semua bilangan nonnegatif menjadi keluaran. Pilihan masukan lab: 1 sampai 5 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-9",
+      "title": "Pengayaan Bab 9: Grafik Fungsi",
+      "context": " V(t)=6+3t  L sampai  t=8  menit. Setelah penuh, volume tetap  30  L hingga  t=12  menit. Grafik naik pada  0\\le t\\le8  lalu mendatar sampai  t=12 . Mendatar berarti volume tetap; waktu terus berjalan. Pilihan masukan lab: 0 sampai 12 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-10",
+      "title": "Pengayaan Bab 10: Operasi dan Komposisi Fungsi",
+      "context": "Ubah  u  detik menjadi  c(u)=\\frac{u}{60}  menit, lalu masukkan ke  V(t)=6+3t  L, untuk  0\\le t\\le8 . Komposisi  V(c(u))=6+3\\left(\\frac{u}{60}\\right) . Domain dalam detik adalah  0\\le u\\le480 . Urutan proses mengikuti arti satuannya. Pilihan masukan lab: 0 sampai 480 dengan langkah 30. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-11",
+      "title": "Pengayaan Bab 11: Fungsi Invers",
+      "context": "Pada fase pengisian  V(t)=6+3t  untuk  0\\le t\\le8  menit, tiap volume  6 – 30  L terjadi tepat satu kali. Invers  t=\\frac{V-6}{3}  mempunyai domain  \\lbrack6,30\\rbrack  L dan range  \\lbrack0,8\\rbrack  menit. Pilihan masukan lab: 6 sampai 30 dengan langkah 3. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-12",
+      "title": "Pengayaan Bab 12: Fungsi Linear dan Kuadrat",
+      "context": "Persegi panjang berkeliling  24  cm memiliki sisi  x  dan  (12-x)  cm. Kedua sisi harus positif.  A(x)=x(12-x)=36-(x-6)^2 , untuk  0<x<12 . Luas terbesar  36\\,\\mathrm{cm}^{2}  dicapai saat  x=6 . Pilihan masukan lab: 1 sampai 11 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-13",
+      "title": "Pengayaan Bab 13: Fungsi Polinomial dan Rasional",
+      "context": "Kotak tanpa tutup dibuat dari lembar  20\\times12  cm dengan memotong persegi sisi  x  pada tiap sudut.  V(x)=x(20-2x)(12-2x) . Domain fisik  0<x<6  menjaga tinggi, panjang, dan lebar positif. Pilihan masukan lab: 0.5 sampai 5.5 dengan langkah 0.5. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-14",
+      "title": "Pengayaan Bab 14: Fungsi Eksponensial dan Logaritma",
+      "context": "Jumlah awal 100 satuan tumbuh 20% dari jumlah saat itu pada setiap periode. Model ini bersifat hipotetis.  E(n)=100(1{,}2)^n . Model penambahan tetap  20  satuan memberi  100+20n , yang umumnya berbeda. Pilihan masukan lab: 0 sampai 8 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-15",
+      "title": "Pengayaan Bab 15: Fungsi Trigonometri",
+      "context": "Titik pada roda ideal berjari-jari 2 m berputar beraturan. Pusat setinggi 3 m; periode 8 detik; titik mulai dari bawah.  h(t)=3-2\\cos\\left(\\frac{\\pi t}{4}\\right) , dengan sudut dalam radian. Tinggi selalu antara  1  dan  5  m, dan berulang setiap  8  detik. Pilihan masukan lab: 0 sampai 16 dengan langkah 1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-16",
+      "title": "Pengayaan Bab 16: Perubahan dan Laju Perubahan",
+      "context": "Posisi  s(t)=(t-2)^2  m untuk  0\\le t\\le4  detik. Bandingkan posisi awal dengan posisi pada  t>0 . Kecepatan rata-rata  \\frac{(t-2)^2-4}{t}=t-4 . Pada  t=4  nilainya nol, meskipun jarak tempuh total  8  m dan kelajuan rata-rata  2  m/detik. Pilihan masukan lab: 0.5 sampai 4 dengan langkah 0.5. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-17",
+      "title": "Pengayaan Bab 17: Limit dan Kekontinuan",
+      "context": " Q(s)=\\frac{s^2-16}{s-4} , dengan  s\\ne4 . Dekati  4  melalui nilai yang tersedia. Untuk  s\\ne4 ,  Q(s)=s+4 . Limit saat  s\\to4  adalah  8 , tetapi  Q(4)  tidak terdefinisi. Memberi nilai  8  di titik itu membentuk perluasan kontinu. Pilihan masukan lab: 3 sampai 5 dengan langkah 0.1. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    },
+    {
+      "id": "bab-18",
+      "title": "Pengayaan Bab 18: Laju Sesaat dan Pengantar Turunan",
+      "context": "Luas persegi  A(x)=x^2   \\mathrm{cm}^{2} . Dari sisi awal  4  cm, sisi bertambah  h  cm.  \\Delta A=(4+h)^2-16=8h+h^2 . Pendekatan turunan memberi  8h   \\mathrm{cm}^{2} ; selisihnya  h^2   \\mathrm{cm}^{2} .  A^{\\prime}(4)=8\\,\\mathrm{cm}  menyatakan luas per perubahan panjang. Pilihan masukan lab: 0.01 sampai 1 dengan langkah 0.01. Tutor belum mengetahui nilai penggeser, prediksi atau refleksi mahasiswa kecuali dikirim dalam pesan."
+    }
+  ]
+}

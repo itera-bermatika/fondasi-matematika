@@ -33,3 +33,19 @@ test('browser timeout ends loading and keeps the failed message out of history',
  t.mock.method(globalThis,'fetch',(_,opts)=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')))));
  await c.handleSend('test');assert.equal(c.isLoading,false);assert.equal(c.history.length,0);assert.match(c.messages.at(-1).text,/batas waktu/);
 });
+
+test('switching chapters detaches old handlers and keeps separate session histories',async t=>{
+ class Target{constructor(){this.listeners=new Map();this.style={};this.value=''} addEventListener(k,f){if(!this.listeners.has(k))this.listeners.set(k,new Set());this.listeners.get(k).add(f)} removeEventListener(k,f){this.listeners.get(k)?.delete(f)} setAttribute(){} focus(){}}
+ const input=new Target(),cancel=new Target(),chat=new Target(),doc=new Target(),store=new Map();
+ doc.getElementById=id=>({'chat-input':input,'chat-messages':chat,'tutor-cancel-btn':cancel}[id]||null);doc.querySelector=()=>null;
+ const old={document:globalThis.document,window:globalThis.window,sessionStorage:globalThis.sessionStorage};
+ Object.assign(globalThis,{document:doc,window:{location:{pathname:'/pengayaan-buku.html'}},sessionStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}});
+ t.after(()=>{for(const k of Object.keys(old)){if(old[k]===undefined)delete globalThis[k];else globalThis[k]=old[k]}});
+ class SimpleTutor extends Tutor{renderWelcomeMessage(){} restoreConversation(){} setLoading(v){this.isLoading=v} typesetMath(){}}
+ const a=new SimpleTutor({storageId:'pengayaan-buku.html#bab-1'});
+ a.history=[{role:'user',parts:[{text:'Pertanyaan A'}]},{role:'model',parts:[{text:'Jawaban A'}]}];a.saveHistory();
+ assert.equal(input.listeners.get('keydown').size,1);a.destroy();assert.equal(input.listeners.get('keydown').size,0);assert.equal(cancel.listeners.get('click').size,0);
+ const b=new SimpleTutor({storageId:'pengayaan-buku.html#bab-2'});assert.equal(b.history.length,0);assert.equal(input.listeners.get('keydown').size,1);
+ let sends=0;b.handleSend=()=>{sends++};for(const fn of input.listeners.get('keydown'))fn({key:'Enter',shiftKey:false,isComposing:false,preventDefault(){}});assert.equal(sends,1);b.destroy();
+ const restored=new SimpleTutor({storageId:'pengayaan-buku.html#bab-1'});assert.equal(restored.history[0].parts[0].text,'Pertanyaan A');restored.destroy();
+});

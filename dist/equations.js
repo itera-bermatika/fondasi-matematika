@@ -205,6 +205,7 @@
   const pickers = new Map();
   function syncPickers() {
     for (const select of document.querySelectorAll('select')) {
+      if (select.closest('[data-no-equation]')) continue;
       let picker = pickers.get(select);
       if (!picker) {
         const details = document.createElement('details'); details.className='equation-picker';

@@ -401,3 +401,9 @@
 
 .tutor-form textarea{min-width:0}
 .tutor-icon-btn,.tutor-chip,.tutor-quick-btn{min-height:44px}
+.tutor-topic-title{display:block;font-size:12px;font-weight:600;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.tutor-topic-picker{padding:8px 16px;border-bottom:1px solid var(--tutor-border)}
+.tutor-topic-picker label{display:block;font-size:12px;margin-bottom:5px}
+.tutor-topic-picker select{font:inherit;font-size:13px;width:100%;max-width:100%;min-height:44px;border:1px solid var(--tutor-border);border-radius:6px;padding:6px;color:var(--tutor-text);background:white}
+#foundation-tutor-root[hidden]{display:none!important}
+@media(min-width:1024px) and (max-width:1279px){body.tutor-open .reader-wrap{grid-template-columns:minmax(0,1fr);gap:25px}body.tutor-open .reader-wrap>aside{position:static;max-height:none}body.tutor-open .reader-wrap>aside nav{flex-direction:row;overflow-x:auto;gap:8px}body.tutor-open .reader-wrap>aside nav a{white-space:nowrap}body.tutor-open .reader-wrap>aside h3,body.tutor-open .reader-wrap>aside>.eyebrow{display:none}}

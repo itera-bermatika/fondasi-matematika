@@ -11,15 +11,15 @@
   <link rel="stylesheet" href="pecahan.css">
   <link rel="stylesheet" href="pangkat-akar.css">
   <link rel="stylesheet" href="equations.css?v=20261020-stix2">
-  <link rel="stylesheet" href="tutor.css?v=20261214">
+
   <script defer src="pangkat-akar.js"></script>
-  <script defer src="equations.js?v=20261214-tutor"></script>
+  <script defer src="equations.js?v=20261214-all-topics"></script>
   <script defer src="mathjax-config.js?v=20261020-stix2"></script>
   <script defer src="vendor/mathjax/tex-mml-svg.js"></script>
-  <script defer src="tutor.js?v=20261214-models"></script>
 
 
-<script defer src="reading-completion.js?v=20261023"></script><link rel="stylesheet" href="navigation.css?v=20261023-completion"></head>
+
+<link rel="stylesheet" href="tutor.css?v=20261214-all-topics"><script defer src="tutor.js?v=20261214-all-topics"></script><script defer src="tutor-ui.js?v=20261214-all-topics"></script><script defer src="reading-completion.js?v=20261023"></script><link rel="stylesheet" href="navigation.css?v=20261023-completion"></head>
 <body>
   <a class="skip" href="#isi">Langsung ke isi</a>
 
@@ -228,100 +228,5 @@
   <footer class="site-footer"><span>Tri Utomo · Institut Teknologi Sumatera</span><span>Bacaan Prekalkulus · ITERA Bermatika</span><a href="https://github.com/itera-bermatika/fondasi-matematika/issues" target="_blank" rel="noopener">Kirim koreksi ↗</a></footer>
 
   <!-- AI Guided Learning Drawer (menggunakan <div> agar tetap hanya ada 1 di halaman) -->
-  <button id="tutor-fab" class="tutor-fab" type="button" aria-expanded="false" aria-controls="tutor-drawer" title="Buka Tutor Socratic">
-    <span class="tutor-fab-icon" aria-hidden="true">✦</span>
-    <span class="tutor-fab-label">Tutor AI</span>
-  </button>
-
-  <div id="tutor-drawer" class="tutor-drawer" role="dialog" aria-label="Tutor AI Fondasi" aria-hidden="true">
-    <div class="tutor-drawer-header">
-      <div>
-        <div class="tutor-drawer-title">Tutor Fondasi · Pangkat &amp; Akar</div>
-        <div class="tutor-drawer-sub">Membantu memahami konsep, langkah demi langkah</div>
-      </div>
-      <div class="tutor-drawer-actions">
-        <button id="tutor-reset-btn" class="tutor-header-btn" type="button" title="Mulai ulang percakapan">Reset</button>
-        <button id="tutor-close-btn" class="tutor-header-btn" type="button" aria-label="Tutup panel tutor">✕</button>
-      </div>
-    </div>
-
-    <div id="chat-messages" class="tutor-messages" data-no-equation role="log" aria-live="polite"></div>
-
-    <div class="tutor-quick-bar" aria-label="Aksi cepat">
-      <button type="button" class="tutor-quick-btn" data-intent="Petunjuk Konsep" data-prompt="Beri saya petunjuk konsep untuk memahami bagian ini tanpa langsung memberi jawaban akhir.">Petunjuk Konsep</button>
-      <button type="button" class="tutor-quick-btn" data-intent="Contoh Angka" data-prompt="Berikan contoh dengan bilangan bulat kecil yang konkret agar konsep pangkat atau akar ini lebih mudah dibayangkan.">Contoh Angka</button>
-      <button type="button" class="tutor-quick-btn" data-intent="Pertanyaan Uji" data-prompt="Ajukan satu pertanyaan uji pemahaman terkait syarat basis, eksponen negatif, atau akar kuadrat utama.">Pertanyaan Uji</button>
-    </div>
-
-    <div class="tutor-input-wrap">
-      <textarea id="chat-input" maxlength="1900" class="tutor-input" rows="1" placeholder="Tulis pertanyaan atau langkah pengerjaanmu…" aria-label="Pesan untuk Tutor AI"></textarea>
-      <button id="chat-send-btn" class="tutor-send-btn" type="button">Kirim</button>
-    </div>
-  </div>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const fab = document.getElementById("tutor-fab");
-      const drawer = document.getElementById("tutor-drawer");
-      const closeBtn = document.getElementById("tutor-close-btn");
-      const resetBtn = document.getElementById("tutor-reset-btn");
-      const sendBtn = document.getElementById("chat-send-btn");
-      const quickBtns = document.querySelectorAll(".tutor-quick-btn");
-
-      function setTutorOpen(isOpen) {
-        drawer.classList.toggle("open", isOpen);
-        drawer.classList.toggle("is-open", isOpen);
-        document.body.classList.toggle("tutor-open", isOpen);
-        fab.setAttribute("aria-expanded", String(isOpen));
-        drawer.setAttribute("aria-hidden", String(!isOpen));
-      }
-
-      if (fab && drawer) {
-        fab.addEventListener("click", () => {
-          const nextState = !drawer.classList.contains("open");
-          setTutorOpen(nextState);
-        });
-      }
-
-      if (closeBtn) {
-        closeBtn.addEventListener("click", () => setTutorOpen(false));
-      }
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && drawer?.classList.contains("open")) {
-          setTutorOpen(false);
-        }
-      });
-
-      if (typeof GuidedMathTutor === "function") {
-        const tutor = new GuidedMathTutor({
-      profile: "foundation",
-          workerUrl: "https://tutor-fondasi-matematika.tri-utomo.workers.dev",
-          chapterTitle: "Pangkat dan Akar",
-          chapterContext:
-            "Pangkat bulat positif sebagai perkalian berulang, perbedaan (-a)^n dengan -a^n, definisi a^0 = 1 dan a^(-n) = 1/a^n untuk a != 0 (0^0 tidak dipakai dan 0^(-1) tak terdefinisi), aturan operasi pangkat dengan basis sama, definisi akar kuadrat utama sqrt(A) >= 0 untuk A >= 0, perbedaan antara sqrt(9) = 3 dengan himpunan solusi x^2 = 9, serta identitas sqrt(x^2) = |x| untuk x bilangan real.",
-          chatContainerId: "chat-messages",
-          inputId: "chat-input",
-          sendBtnId: "chat-send-btn"
-        });
-
-        if (sendBtn) {
-          sendBtn.addEventListener("click", () => tutor.handleSend());
-        }
-
-        if (resetBtn) {
-          resetBtn.addEventListener("click", () => tutor.resetSession());
-        }
-
-        quickBtns.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const prompt = btn.getAttribute("data-prompt");
-            const intent = btn.getAttribute("data-intent");
-            if (prompt) tutor.handleSend(prompt, intent);
-          });
-        });
-      }
-    });
-  </script>
-</body>
+  <!-- foundation-tutor:start --><div id="foundation-tutor-root" data-no-equation hidden></div><script id="foundation-tutor-config" type="application/json">{"profile":"foundation","workerUrl":"https://tutor-fondasi-matematika.tri-utomo.workers.dev","readingOnly":false,"topic":{"id":"pangkat-akar","title":"Pangkat dan Akar","context":"Pangkat bulat positif sebagai perkalian faktor sama. Bedakan (-a)^n dengan -a^n. Untuk a tidak nol, a^0=1 dan a^(-n)=1/a^n; 0^0 tidak dipakai dan pangkat negatif nol tidak terdefinisi. Aturan basis sama berlaku untuk perkalian/pembagian, bukan penjumlahan. Akar kuadrat utama A adalah bilangan tidak negatif yang kuadratnya A, bukan jarak A dari nol. sqrt(x^2)=|x|; sqrt(9)=3, sedangkan x^2=9 mempunyai solusi -3 dan 3.","storageId":"pangkat-akar.html"}}</script><!-- foundation-tutor:end --></body>
 </html>

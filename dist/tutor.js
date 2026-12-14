@@ -5,6 +5,7 @@ class GuidedMathTutor {
     this.timeoutMs = config.timeoutMs || 30000;
     this.requestSerial = 0;
     this.mathQueue = Promise.resolve();
+    this.disposed = false;
     this.chapterTitle = config.chapterTitle || document.title;
     this.chapterContext = config.chapterContext || "";
     this.chatContainer = document.getElementById(config.chatContainerId || "chat-messages");
@@ -13,7 +14,7 @@ class GuidedMathTutor {
     this.subtitleElement = document.querySelector(".tutor-drawer-sub");
 
     const pageSlug = window.location.pathname.split("/").pop() || "index";
-    this.storageKey = `fondasi-tutor-history-${pageSlug}`;
+    this.storageKey = `fondasi-tutor-history-${config.storageId || pageSlug}`;
 
     this.history = this.loadHistory();
     this.isLoading = false;
@@ -25,13 +26,16 @@ class GuidedMathTutor {
 
   init() {
     if (this.inputElement) {
-      this.inputElement.addEventListener("keydown", (e) => {
+      this.onKeydown = (e) => {
+        if (e.isComposing) return;
         if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
           this.handleSend();
         }
-      });
-      this.inputElement.addEventListener("input", () => this.autoResizeInput());
+      };
+      this.onInput = () => this.autoResizeInput();
+      this.inputElement.addEventListener("keydown", this.onKeydown);
+      this.inputElement.addEventListener("input", this.onInput);
     }
 
     if (this.history.length > 0) {
@@ -41,8 +45,10 @@ class GuidedMathTutor {
     }
 
     if (this.chatContainer) this.chatContainer.setAttribute('data-no-equation', '');
-    document.addEventListener('fondasi-mathjax-ready', () => this.typesetMath(this.chatContainer));
-    document.getElementById('tutor-cancel-btn')?.addEventListener('click', () => this.cancelRequest());
+    this.onMathReady = () => this.typesetMath(this.chatContainer);
+    this.onCancel = () => this.cancelRequest();
+    document.addEventListener('fondasi-mathjax-ready', this.onMathReady);
+    document.getElementById('tutor-cancel-btn')?.addEventListener('click', this.onCancel);
   }
 
   autoResizeInput() {
@@ -122,7 +128,7 @@ class GuidedMathTutor {
   }
 
   requestReview() {
-    if (this.isLoading) return;
+    if (this.disposed || this.isLoading) return;
     if (this.inputElement?.value.trim()) return this.handleSend(null, 'Evaluasi Jawaban');
     this.appendMessage('ai', 'Tuliskan soal dan langkah atau jawabanmu di kotak pesan. Saya belum melihat isian latihanmu, jadi kita periksa bagian yang kamu kirim.', true, null, 'hint');
     this.inputElement?.focus();
@@ -137,7 +143,7 @@ class GuidedMathTutor {
   }
 
   async handleSend(prefilledText = null, intentLabel = null, retry = false) {
-    if (this.isLoading) return;
+    if (this.disposed || this.isLoading) return;
     const visibleText = String(prefilledText ?? this.inputElement?.value ?? '').trim();
     if (!visibleText) return;
     const payloadMessage = intentLabel ? `[Fokus: ${intentLabel}] ${visibleText}` : visibleText;
@@ -271,7 +277,7 @@ class GuidedMathTutor {
     if (!targetElement) return this.mathQueue;
     this.mathQueue = this.mathQueue.catch(() => {}).then(async () => {
       if (window.MathJax?.startup?.promise) await window.MathJax.startup.promise;
-      if (!window.MathJax?.tex2svgPromise || !targetElement.isConnected) return;
+      if (this.disposed || !window.MathJax?.tex2svgPromise || !targetElement.isConnected) return;
       for (const node of targetElement.querySelectorAll('[data-tutor-tex]:not([data-rendered])')) {
         if (!node.isConnected) continue;
         try {
@@ -324,7 +330,7 @@ class GuidedMathTutor {
         this.loadingTimerIds.push(setTimeout(tick, 1000));
       };
       this.loadingTimerIds.push(setTimeout(tick, 1000));
-    } else if (!isLoading && this.inputElement) {
+    } else if (!isLoading && this.inputElement && !this.disposed) {
       this.inputElement.focus();
     }
   }
@@ -345,6 +351,18 @@ class GuidedMathTutor {
     }
     this.updateHeaderStatus("question");
     this.renderWelcomeMessage(true);
+  }
+
+  destroy() {
+    this.disposed = true;
+    this.requestSerial++;
+    this.abortController?.abort();
+    this.abortController = null;
+    this.setLoading(false);
+    if (this.onKeydown) this.inputElement?.removeEventListener('keydown', this.onKeydown);
+    if (this.onInput) this.inputElement?.removeEventListener('input', this.onInput);
+    if (this.onMathReady) document.removeEventListener('fondasi-mathjax-ready', this.onMathReady);
+    if (this.onCancel) document.getElementById('tutor-cancel-btn')?.removeEventListener('click', this.onCancel);
   }
 }
 
