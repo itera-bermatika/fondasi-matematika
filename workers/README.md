@@ -3,7 +3,7 @@
 Sumber produksi: `tutor-worker.mjs`. Worker bersifat standalone agar dapat dipasang lewat editor Cloudflare; tidak ada kunci API dalam repositori.
 
 - Secret wajib: `GEMINI_API_KEY` (pertahankan secret yang sudah ada).
-- Variable opsional: `GEMINI_MODEL`, default `gemini-3.5-flash`.
+- Variable opsional: `GEMINI_MODEL`, default `gemini-3.5-flash-lite` untuk Bilangan dan Garis Bilangan, `gemini-3.5-flash` untuk bahasan lain. Alias provider dapat berubah: uji Pangkat/Akar mengembalikan model aktual `gemini-3.6-flash`, yang tercatat pada header `X-Tutor-Model`.
 - Variable opsional: `GEMINI_THINKING_LEVEL` (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`). Jika tidak diatur, Bilangan dan Garis Bilangan memakai MINIMAL; bahasan lain termasuk Pangkat dan Akar memakai LOW. Override ini mengesampingkan pemilihan per bahasan.
 - Profil yang aktif hanya `foundation`. Client mengirim `profile: "foundation"`; client lama tanpa field ini tetap didukung. Profil tidak dikenal ditolak agar tidak diam-diam memakai pendekatan yang salah.
 - Untuk Struktur Aljabar nanti: tambahkan profil tersendiri di PROFILES, tulis tujuan ketelitian definisi/argumen yang sesuai, lalu uji dengan contoh dan miskonsepsi struktur aljabar sebelum mengaktifkan client-nya. Jangan memakai prompt fondasi yang sama untuk semua mata kuliah.
@@ -14,7 +14,7 @@ Jalankan `node --test tests/tutor.test.cjs tests/tutor-worker.test.mjs` dari aka
 
 Untuk publikasi Worker melalui dashboard: buka layanan `tutor-fondasi-matematika`, ganti seluruh worker.js dengan isi tutor-worker.mjs, periksa No Problems/preview, lalu Deploy. Pertahankan secret dan variable yang sudah ada. Uji dari halaman website yang diizinkan; kunjungan langsung GET ke URL Worker memang bukan endpoint percakapan.
 
-Versi yang aktif setelah pengujian 14 Desember 2026: `3b071159` (Cloudflare). Salinan editor sudah diverifikasi melalui clipboard terhadap sumber yang diuji. Tidak ada perubahan pada secret.
+Versi yang aktif setelah pengujian 14 Desember 2026: `2a138a08` (Cloudflare). Salinan editor sudah diverifikasi melalui clipboard terhadap sumber yang diuji. Tidak ada perubahan pada secret.
 
 ## Kontrak dan batas
 
@@ -23,3 +23,5 @@ POST JSON berisi message (maksimal 2.000 karakter), chapterTitle, chapterContext
 Balasan sukses: mode dan reply. Jawaban harus mempunyai finishReason STOP dan JSON sah. Jawaban terpotong, terblokir, kosong atau tidak sesuai format tidak dipulihkan sebagai klaim matematika. Tidak ada percobaan ulang otomatis yang menggandakan panggilan model.
 
 Deadline Worker 25 detik, browser 30 detik. Header Server-Timing membedakan durasi Gemini dan total Worker; tidak menyimpan isi percakapan. Response tidak di-cache; hanya preflight CORS yang dapat di-cache. Pengujian terminal pada audit ditolak lapisan Cloudflare, sedangkan pengujian browser Edge berhasil.
+
+Untuk Bilangan, prompt menyertakan contoh jawaban berformat JSON dan rumus $...$ agar tutor ringan tetap konsisten menulis notasi. Varian ringan dipilih setelah uji konsep dan koreksi langkah; Pangkat/Akar tetap memakai Flash dengan penalaran LOW.

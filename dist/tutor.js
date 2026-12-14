@@ -164,11 +164,12 @@ class GuidedMathTutor {
       if (!response.ok || data?.error) throw new Error(typeof data?.error==='string'?data.error:'Layanan tutor belum dapat menjawab. Silakan coba lagi.');
       if (!['question','hint','review'].includes(data?.mode) || typeof data?.reply!=='string' || !data.reply.trim() || data.reply.length>6000) throw new Error('Jawaban belum lengkap atau formatnya belum sesuai. Silakan coba lagi.');
       const elapsed = performance.now() - start;
-      this.lastMetrics = {elapsedMs:elapsed,serverTiming:response.headers.get('Server-Timing')};
+      this.lastMetrics = {elapsedMs:elapsed,serverTiming:response.headers.get('Server-Timing'),model:response.headers.get('X-Tutor-Model')};
       this.setLoading(false);
       this.appendMessage('ai', data.reply, true, null, data.mode);
       this.chatContainer?.lastElementChild?.setAttribute('data-response-ms', String(Math.round(elapsed)));
       this.chatContainer?.lastElementChild?.setAttribute('data-server-timing', this.lastMetrics.serverTiming || '');
+      this.chatContainer?.lastElementChild?.setAttribute('data-tutor-model', this.lastMetrics.model || '');
       this.updateHeaderStatus(data.mode);
       this.history.push({role:'user',parts:[{text:payloadMessage}],intent:intentLabel},{role:'model',parts:[{text:data.reply}],mode:data.mode});
       this.history = GuidedMathTutor.cleanHistory(this.history); this.saveHistory();

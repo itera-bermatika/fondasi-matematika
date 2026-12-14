@@ -17,7 +17,7 @@ test('bounded history preserves complete pairs and rejects malformed or oversize
 test('request uses MINIMAL, bounded context, structured JSON, and secret header instead of URL',async()=>{
  let calls=0;
  const r=await handleRequest(req({message:'Mengapa -5 lebih kecil?',chapterTitle:'Bilangan dan Garis Bilangan',history:pair(1)}),env,async(url,opts)=>{
-  calls++;assert.ok(!url.includes('test-only-key'));assert.equal(opts.headers['x-goog-api-key'],'test-only-key');
+  calls++;assert.ok(url.includes('gemini-3.5-flash-lite:'));assert.ok(!url.includes('test-only-key'));assert.equal(opts.headers['x-goog-api-key'],'test-only-key');
   const b=JSON.parse(opts.body);assert.deepEqual(b.generationConfig.thinkingConfig,{thinkingLevel:'MINIMAL'});assert.equal(b.contents.length,3);assert.equal(b.generationConfig.maxOutputTokens,2048);assert.match(b.systemInstruction.parts[0].text,/mahasiswa yang dasar/);
   return Response.json(candidate());
  });
@@ -50,7 +50,13 @@ test('Cloudflare entrypoint accepts execution context as its third argument',asy
 });
 
 test('roots use stronger reasoning and distinguish principal root from distance',async()=>{
- const r=await handleRequest(req({message:'Akar x kuadrat?',chapterTitle:'Pangkat dan Akar'}),env,async(_,opts)=>{
-  const b=JSON.parse(opts.body);assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'LOW');assert.match(b.systemInstruction.parts[0].text,/BUKAN jarak A/);return Response.json(candidate());
+ const r=await handleRequest(req({message:'Akar x kuadrat?',chapterTitle:'Pangkat dan Akar'}),env,async(url,opts)=>{
+  assert.ok(url.includes('gemini-3.5-flash:'));const b=JSON.parse(opts.body);assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'LOW');assert.match(b.systemInstruction.parts[0].text,/BUKAN jarak A/);return Response.json(candidate());
  });assert.equal(r.status,200);
+});
+
+test('diagnostic header reports the provider model version when an alias changes',async()=>{
+ const data=candidate();data.modelVersion='gemini-3.6-flash';
+ const r=await handleRequest(req({message:'test',chapterTitle:'Pangkat dan Akar'}),env,async()=>Response.json(data));
+ assert.equal(r.headers.get('X-Tutor-Model'),'gemini-3.6-flash');assert.match(r.headers.get('Access-Control-Expose-Headers'),/X-Tutor-Model/);
 });
