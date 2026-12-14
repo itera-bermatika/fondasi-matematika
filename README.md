@@ -92,3 +92,7 @@ Generator membaca pasangan tag artikel secara seimbang, termasuk kartu contoh be
 Daftar bacaan pada setiap bab di `dist/peta-buku.html` menjadi acuan tautan dua arah: generator menampilkan seluruh bacaan terkait di Pengayaan Buku dan kotak pengayaan bab terkait pada setiap bacaan. Operasi pecahan disertakan pada Bab 2. Latihan Lintas Bab menautkan pengayaan umum karena mencakup beberapa bab. Setelah mengubah pemetaan, jalankan generator dan pemeriksa navigasi agar kedua arah diperbarui bersama.
 
 `pengayaan-buku.html` memakai MathJax lokal yang sama dengan bacaan lain. Notasi eksplisit pada konteks, label, pertanyaan, penjelasan dan refleksi disimpan sebagai `data-tex` dalam data bab. Nilai penggeser, hasil, dan tabel dibuat ulang sebagai notasi MathJax saat interaksi. `formatNumberTex` membedakan koma desimal Indonesia dari spasi pemisah ribuan untuk TeX; kolom prediksi tetap menerima angka biasa dengan koma atau titik desimal. Perhitungan dan kunci refleksi tetap dipertahankan.
+
+## Tutor AI
+
+Tutor pada Bilangan dan Pangkat/Akar memakai profil foundation. Source Worker dan petunjuk pemeliharaan berada di `workers/`; profil untuk Struktur Aljabar belum diaktifkan. Kunci Gemini tetap berupa Cloudflare secret. Pengujian: `node --test tests/tutor.test.cjs tests/tutor-worker.test.mjs`. Antarmuka memakai sessionStorage dengan riwayat terbatas, renderer MathJax terpisah dari pemindai halaman, serta timeout dan perlindungan reset sesi. Laporan: `docs/PERBAIKAN-TUTOR-2026-12-14.md`.

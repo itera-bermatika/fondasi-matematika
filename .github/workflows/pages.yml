@@ -30,6 +30,8 @@ jobs:
         run: python3 tests/navigation.test.py
       - name: Periksa penyimpanan status selesai bacaan
         run: node --test tests/reading-completion.test.cjs
+      - name: Periksa tutor fondasi dan Cloudflare Worker
+        run: node --test tests/tutor.test.cjs tests/tutor-worker.test.mjs
       - name: Periksa berkas website
         run: python3 scripts/check-site.py
       - name: Periksa pengayaan konteks 18 bab buku

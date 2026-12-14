@@ -266,7 +266,8 @@
       if (busy) return;
       const roots=new Set();
       for(const record of records){
-        if(record.target instanceof Element && record.target.closest('math,mjx-container,.equation-inline,.frac[data-equation-fraction],svg')) continue;
+        const target=record.target.nodeType===Node.TEXT_NODE?record.target.parentElement:record.target;
+        if(target instanceof Element && target.closest('math,mjx-container,.equation-inline,.frac[data-equation-fraction],svg,[data-no-equation]')) continue;
         roots.add(record.target.nodeType===Node.TEXT_NODE?record.target.parentElement:record.target);
       }
       if(!roots.size)return;
@@ -286,9 +287,10 @@
       typesetEquations();
       observer.observe(document.body,{childList:true,subtree:true,characterData:true});busy=false;
     }
-    document.addEventListener('change',()=>setTimeout(refresh,0));
-    document.addEventListener('input',()=>setTimeout(refresh,0));
-    document.addEventListener('click',()=>setTimeout(refresh,0));
+    const refreshOutsideTutor=event=>{if(!event.target.closest?.('#tutor-drawer'))setTimeout(refresh,0)};
+    document.addEventListener('change',refreshOutsideTutor);
+    document.addEventListener('input',refreshOutsideTutor);
+    document.addEventListener('click',refreshOutsideTutor);
     refresh();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

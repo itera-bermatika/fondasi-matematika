@@ -1,0 +1,56 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import worker,{handleRequest,cleanHistory,parseReply,PROFILES} from '../workers/tutor-worker.mjs';
+const origin='https://itera-bermatika.github.io';
+const env={GEMINI_API_KEY:'test-only-key'};
+const req=body=>new Request('https://tutor.example/',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const candidate=(reply={mode:'hint',reply:'Contoh sederhana: \\(2+3=5\\).'},finishReason='STOP')=>({candidates:[{finishReason,content:{parts:[{text:JSON.stringify(reply)}]}}]});
+const pair=i=>[{role:'user',parts:[{text:'Soal '+i}]},{role:'model',parts:[{text:'Petunjuk '+i}]}];
+test('foundation profile helps before demanding formal proof and is the only enabled profile',()=>{
+ assert.deepEqual(Object.keys(PROFILES),['foundation']); assert.match(PROFILES.foundation,/contoh terselesaikan/);assert.match(PROFILES.foundation,/belum melihat|tidak dikirim/);
+});
+test('bounded history preserves complete pairs and rejects malformed or oversized turns',()=>{
+ const h=cleanHistory([null,{role:'model',parts:[{text:'orphan'}]},...Array.from({length:20},(_,i)=>pair(i)).flat()]);
+ assert.equal(h.length,8);assert.equal(h[0].parts[0].text,'Soal 16');
+ assert.deepEqual(cleanHistory([...pair(1),{role:'user',parts:[{text:'x'.repeat(2001)}]},{role:'model',parts:[{text:'ok'}]}]),pair(1));
+});
+test('request uses MINIMAL, bounded context, structured JSON, and secret header instead of URL',async()=>{
+ let calls=0;
+ const r=await handleRequest(req({message:'Mengapa -5 lebih kecil?',chapterTitle:'Bilangan dan Garis Bilangan',history:pair(1)}),env,async(url,opts)=>{
+  calls++;assert.ok(!url.includes('test-only-key'));assert.equal(opts.headers['x-goog-api-key'],'test-only-key');
+  const b=JSON.parse(opts.body);assert.deepEqual(b.generationConfig.thinkingConfig,{thinkingLevel:'MINIMAL'});assert.equal(b.contents.length,3);assert.equal(b.generationConfig.maxOutputTokens,2048);assert.match(b.systemInstruction.parts[0].text,/mahasiswa yang dasar/);
+  return Response.json(candidate());
+ });
+ assert.equal(calls,1);assert.equal(r.status,200);assert.ok(r.headers.get('Server-Timing'));assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal((await r.json()).mode,'hint');
+});
+test('preflight caches CORS without calling Gemini',async()=>{
+ const r=await handleRequest(new Request('https://tutor.example/',{method:'OPTIONS',headers:{Origin:origin}}),env,()=>{throw Error('unexpected')});
+ assert.equal(r.status,204);assert.equal(r.headers.get('Access-Control-Max-Age'),'86400');
+});
+test('bad input, profile and disallowed origins never reach Gemini',async()=>{
+ for(const [body,status] of [[{},400],[{message:34},400],[{message:'a'.repeat(2001)},400],[{message:'hi',profile:'algebra'},400]]){
+  const r=await handleRequest(req(body),env,()=>{throw Error('unexpected')});assert.equal(r.status,status);
+ }
+ const r=await handleRequest(new Request('https://tutor.example/',{method:'POST',headers:{Origin:'https://elsewhere.example'}}),env);assert.equal(r.status,403);
+});
+test('truncated, empty, invalid mode and broken JSON are never recovered as mathematics',async()=>{
+ for(const data of [candidate(undefined,'MAX_TOKENS'),candidate({mode:'other',reply:'ok'}),candidate({mode:'hint',reply:''}),{candidates:[{finishReason:'STOP',content:{parts:[{text:'{"mode":"hint","reply":"partial'}]}}]}]){
+  assert.throws(()=>parseReply(data));const r=await handleRequest(req({message:'test'}),env,async()=>Response.json(data));assert.equal(r.status,502);assert.equal((await r.json()).code,'INCOMPLETE');
+ }
+});
+test('upstream failure is redacted and rate limits retained',async()=>{
+ const r=await handleRequest(req({message:'test'}),env,async()=>Response.json({error:{message:'private provider diagnostic'}},{status:429}));assert.equal(r.status,429);assert.ok(!(await r.text()).includes('private provider'));
+});
+test('Worker deadline aborts the provider request',async()=>{
+ const r=await handleRequest(req({message:'test'}),env,(_,opts)=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')))),5);
+ assert.equal(r.status,504);assert.equal((await r.json()).code,'TIMEOUT');
+});
+test('Cloudflare entrypoint accepts execution context as its third argument',async()=>{
+ const r=await worker.fetch(new Request('https://tutor.example/',{method:'OPTIONS',headers:{Origin:origin}}),env,{});assert.equal(r.status,204);
+});
+
+test('roots use stronger reasoning and distinguish principal root from distance',async()=>{
+ const r=await handleRequest(req({message:'Akar x kuadrat?',chapterTitle:'Pangkat dan Akar'}),env,async(_,opts)=>{
+  const b=JSON.parse(opts.body);assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'LOW');assert.match(b.systemInstruction.parts[0].text,/BUKAN jarak A/);return Response.json(candidate());
+ });assert.equal(r.status,200);
+});
