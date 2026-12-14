@@ -11,3 +11,5 @@ Endpoint POST action usage memerlukan clientId dan tidak mengirim pertanyaan ke 
 Binding: TUTOR_USAGE ke D1 465f10e1-6ca2-48c3-bb79-b61c16438d6f; skema workers/tutor-usage.sql. Batas default 50; TUTOR_DAILY_LIMIT opsional bilangan 1–200. D1 memakai paket gratis yang sudah tersedia, tanpa mengaktifkan billing. Kuota D1 dan Gemini tetap berlaku.
 
 Validasi: 31 tes client/Worker/SQLite: permintaan ke-51 ditolak, browser berbeda terpisah, tengah malam WIB, tab paralel, pengembalian jatah gagal, cadangan satu jatah, status tanpa API, tanpa penyimpanan ditolak, dan pembersihan data lama. Pemeriksaan navigasi, cakupan dan manifest frontend tetap dijalankan sebelum publikasi.
+
+Publikasi terverifikasi: Worker 822bc660 aktif dengan binding D1; 50/50 menjadi 49/50 setelah satu jawaban di Grup Bab 3. Reset percakapan tidak mengubah 49/50. Perpindahan ke Ring Bab 1 dan Fondasi Bilangan menampilkan 49/50 yang sama. Tampilan 320px diperiksa. GitHub Pages dan seluruh pemeriksaan CI berhasil.

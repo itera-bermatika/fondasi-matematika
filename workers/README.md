@@ -14,7 +14,7 @@ Jalankan `node --test tests/tutor.test.cjs tests/tutor-worker.test.mjs` dari aka
 
 Untuk publikasi Worker melalui dashboard: buka layanan `tutor-fondasi-matematika`, ganti seluruh worker.js dengan isi tutor-worker.mjs, periksa No Problems/preview, lalu Deploy. Pertahankan secret dan variable yang sudah ada. Uji dari halaman website yang diizinkan; kunjungan langsung GET ke URL Worker memang bukan endpoint percakapan.
 
-Versi yang aktif setelah penambahan profil Grup 14 Desember 2026: `a0007992` (Cloudflare). Salinan editor sudah diverifikasi melalui clipboard terhadap sumber yang diuji. Tidak ada perubahan pada secret.
+Versi yang aktif setelah penambahan profil Grup 14 Desember 2026: `822bc660` (Cloudflare). Salinan editor sudah diverifikasi melalui clipboard terhadap sumber yang diuji. Tidak ada perubahan pada secret.
 
 ## Kontrak dan batas
 
