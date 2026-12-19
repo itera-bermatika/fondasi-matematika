@@ -41,3 +41,7 @@ AI Studio proyek Bacaan Interaktif menampilkan Free tier, Flash 20 RPD (puncak 2
 ## Jatah tanpa login
 
 Binding D1 wajib TUTOR_USAGE dengan skema tutor-usage.sql. Batas default 50 pertanyaan berhasil per hari WIB per pengenal browser anonim, bersama untuk tiga profil; jeda kirim 15 detik. TUTOR_DAILY_LIMIT opsional 1–200. Simpan hanya digest ID, tanggal, jumlah dan waktu pengiriman; data lama dibersihkan setelah tujuh hari. Kegagalan layanan dikembalikan ke jatah. Endpoint action usage memeriksa sisa tanpa memanggil Gemini. Tanpa D1 atau clientId yang sah, Gemini tidak dipanggil. Ini batas anonim per browser, dapat dilewati dengan mengganti pengenal/perangkat; identitas mahasiswa yang kuat memerlukan login. Lihat docs/JATAH-TUTOR-2026-12-14.md.
+
+## Perbaikan timeout — belum diaktifkan
+
+Kode kini mendukung satu cadangan jika model utama melewati 8 detik atau gagal dengan 429/500/502/503/504/gangguan jaringan. Total deadline tetap 25 detik. GEMINI_PRIMARY_TIMEOUT_MS opsional mengatur anggaran utama. X-Tutor-Fallback menandai alasan perpindahan; profil dan isi permintaan dipertahankan. Semua 33 tes lulus. Pemasangan ke Cloudflare masih memerlukan login dashboard; lihat docs/PERBAIKAN-TIMEOUT-TUTOR.md.

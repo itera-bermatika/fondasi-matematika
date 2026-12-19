@@ -82,14 +82,14 @@ test('ring profile follows book conventions without importing foundation root gu
  assert.doesNotMatch(prompt,/Akar kuadrat utama dari A|D_4 berarti/);
 });
 
-test('quota refusal fails over once, preserving group prompt, history and deadline signal',async()=>{
+test('quota refusal fails over once, preserving group prompt and history within the overall deadline',async()=>{
  const calls=[];
  const r=await handleRequest(req({profile:'group',chapterTitle:'Bab 3: Subgrup',message:'Mengapa harus tak kosong?',history:pair(1)}),env,async(url,opts)=>{
   calls.push({url,opts,payload:JSON.parse(opts.body)});
   return calls.length===1?Response.json({error:{message:'daily quota'}},{status:429}):Response.json({...candidate(),modelVersion:'gemini-3.5-flash-lite'});
  });
  assert.equal(r.status,200);assert.equal(calls.length,2);assert.match(calls[0].url,/gemini-3.5-flash:/);assert.match(calls[1].url,/gemini-3.5-flash-lite:/);
- assert.deepEqual(calls[0].payload,calls[1].payload);assert.equal(calls[0].opts.signal,calls[1].opts.signal);assert.match(calls[1].payload.systemInstruction.parts[0].text,/Teori Grup/);
+ assert.deepEqual(calls[0].payload,calls[1].payload);assert.ok(calls[0].opts.signal instanceof AbortSignal);assert.ok(calls[1].opts.signal instanceof AbortSignal);assert.match(calls[1].payload.systemInstruction.parts[0].text,/Teori Grup/);
  assert.equal(r.headers.get('X-Tutor-Model'),'gemini-3.5-flash-lite');
 });
 test('failover is bounded, never retries Lite itself, and respects custom model or explicit disable',async()=>{
@@ -108,4 +108,24 @@ test('quota guidance distinguishes daily exhaustion and retry delay without expo
  const detail={error:{message:'private project identifier',details:[{'@type':'type.googleapis.com/google.rpc.QuotaFailure',violations:[{quotaId:'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}]},{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'42.1s'}]}};
  const daily=rateLimitReply(detail);assert.equal(daily.limitType,'daily');assert.equal(daily.retryAfterSeconds,43);assert.match(daily.error,/Kuota harian/);assert(!JSON.stringify(daily).includes('private'));
  const minute=rateLimitReply({error:{details:[{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'6s'}]}});assert.match(minute.error,/6 detik/);assert.equal(minute.limitType,'unspecified');
+});
+
+test('stalled primary is aborted early and fallback answers with the same group or ring profile',async()=>{
+ for(const profile of ['group','ring']){
+  const calls=[];const r=await handleRequest(req({profile,message:'Jelaskan definisi.'}),{...env,GEMINI_PRIMARY_TIMEOUT_MS:5},async(url,opts)=>{
+   calls.push({url,opts,payload:JSON.parse(opts.body)});
+   if(calls.length===1)return new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError'))));
+   return Response.json({...candidate(),modelVersion:'gemini-3.5-flash-lite'});
+  },200);
+  assert.equal(r.status,200);assert.equal(calls.length,2);assert(calls[0].opts.signal.aborted);assert(!calls[1].opts.signal.aborted);assert.deepEqual(calls[0].payload,calls[1].payload);assert.equal(r.headers.get('X-Tutor-Fallback'),'primary_timeout');assert.equal((await r.json()).usage.used,1);
+ }
+});
+test('temporary service failures use one fallback, while overall deadline still aborts the fallback',async()=>{
+ for(const status of [500,502,503,504]){
+  let calls=0;const r=await handleRequest(req({message:'test'}),env,async()=>++calls===1?Response.json({error:{}},{status}):Response.json(candidate()));assert.equal(r.status,200);assert.equal(calls,2);
+ }
+ let calls=0;const r=await handleRequest(req({message:'test'}),{...env,GEMINI_PRIMARY_TIMEOUT_MS:3},async(_,opts)=>{
+  calls++;return new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError'))));
+ },25);
+ assert.equal(r.status,504);assert.equal(calls,2);assert.equal((await r.json()).usage.used,0);
 });

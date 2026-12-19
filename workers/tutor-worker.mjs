@@ -101,8 +101,8 @@ export async function refundQuota(db,key,day) {
 export async function handleRequest(request, env, upstream = fetch, timeoutMs = 25000) {
   const start = performance.now(), requestId = crypto.randomUUID();
   const origin = request.headers.get('Origin') || '';
-  const cors = ORIGINS.has(origin) ? {'Access-Control-Allow-Origin':origin, 'Access-Control-Allow-Methods':'POST, OPTIONS', 'Access-Control-Allow-Headers':'Content-Type', 'Access-Control-Max-Age':'86400', 'Access-Control-Expose-Headers':'Server-Timing, X-Tutor-Request-Id, X-Tutor-Model', 'Vary':'Origin'} : {'Vary':'Origin'};
-  let geminiMs = 0, servedModel = '', usage=null, reservation=null;
+  const cors = ORIGINS.has(origin) ? {'Access-Control-Allow-Origin':origin, 'Access-Control-Allow-Methods':'POST, OPTIONS', 'Access-Control-Allow-Headers':'Content-Type', 'Access-Control-Max-Age':'86400', 'Access-Control-Expose-Headers':'Server-Timing, X-Tutor-Request-Id, X-Tutor-Model, X-Tutor-Fallback', 'Vary':'Origin'} : {'Vary':'Origin'};
+  let geminiMs = 0, servedModel = '', usage=null, reservation=null, fallbackReason='';
   const respond = async (body,status=200) => {
     if(reservation && status>=400){
       const r=reservation;reservation=null;
@@ -111,7 +111,7 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
     }
     if(reservation && status<400){try {usage=await readQuota(env.TUTOR_USAGE,reservation.key,reservation.limit);} catch {usage=null;}}
     const payload=body===null?null:{...body,...(usage?{usage}:{})};
-    return new Response(payload===null?null:JSON.stringify(payload),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Tutor-Request-Id':requestId,'X-Tutor-Model':servedModel,'Server-Timing':`gemini;dur=${geminiMs.toFixed(1)}, total;dur=${(performance.now()-start).toFixed(1)}`}});
+    return new Response(payload===null?null:JSON.stringify(payload),{status,headers:{...cors,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Tutor-Request-Id':requestId,'X-Tutor-Model':servedModel,'X-Tutor-Fallback':fallbackReason,'Server-Timing':`gemini;dur=${geminiMs.toFixed(1)}, total;dur=${(performance.now()-start).toFixed(1)}`}});
   };
   if (!ORIGINS.has(origin)) return respond({error:'Asal permintaan tidak diizinkan.',code:'ORIGIN'},403);
   if (request.method === 'OPTIONS') return respond(null,204);
@@ -142,6 +142,8 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
   if (!/^[a-z0-9.-]+$/.test(model)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
   const fallbackModel = env.GEMINI_FALLBACK_MODEL === 'none' ? '' : (env.GEMINI_FALLBACK_MODEL || (!env.GEMINI_MODEL && model !== 'gemini-3.5-flash-lite' ? 'gemini-3.5-flash-lite' : ''));
   if (fallbackModel && !/^[a-z0-9.-]+$/.test(fallbackModel)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
+  const primaryBudget=Number(env.GEMINI_PRIMARY_TIMEOUT_MS || 8000);
+  if(!Number.isInteger(primaryBudget)||primaryBudget<1||primaryBudget>20000)return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
   const level = env.GEMINI_THINKING_LEVEL || (title === 'Bilangan dan Garis Bilangan' ? 'MINIMAL' : 'LOW');
   const facts = profile === 'foundation' && /pangkat|akar/i.test(title) ? 'Akar kuadrat utama dari A adalah bilangan tidak negatif yang kuadratnya A, untuk A >= 0. Akar kuadrat dari A BUKAN jarak A dari nol. Khusus akar dari x^2 sama dengan |x|, yaitu jarak x (bukan x^2) dari nol. Untuk x=-3, kuadratnya 9 dan akar kuadrat utama 9 adalah 3. Bedakan nilai akar utama dari semua solusi persamaan x^2=9. Jangan menjelaskan akar secara umum sebagai jarak dari nol.' : '';
   const example = title === 'Bilangan dan Garis Bilangan' ? '\nContoh format dan gaya, sesuaikan dengan pertanyaan mahasiswa: '+JSON.stringify({mode:'hint',reply:'Mengurangi bilangan negatif berarti menambahkan lawannya. Contohnya, $2-(-1)=2+1=3$, sehingga dari titik $2$ kita bergerak satu langkah ke kanan.'}) : '';
@@ -160,19 +162,35 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
       contents:[...cleanHistory(body.history), {role:'user',parts:[{text:body.message.trim()}]}],
       generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingLevel:level},responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties:{mode:{type:'STRING',enum:[...MODES]},reply:{type:'STRING'}},required:['mode','reply']}}
     };
-    const attempt = async selected => {
-      const result = await upstream(`https://generativelanguage.googleapis.com/v1beta/models/${selected}:generateContent`, {
-        method:'POST',signal:controller.signal,
-        headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify(payload)
-      });
-      const data = await result.json();
-      servedModel = typeof data.modelVersion === 'string' && /^[a-zA-Z0-9._-]+$/.test(data.modelVersion) ? data.modelVersion : selected;
-      return {result,data};
+    const attempt = async (selected,budget) => {
+      const child=new AbortController();
+      const abort=()=>child.abort();controller.signal.addEventListener('abort',abort,{once:true});
+      if(controller.signal.aborted)child.abort();
+      const attemptTimer=setTimeout(abort,budget);
+      servedModel=selected;
+      try {
+        const result = await upstream(`https://generativelanguage.googleapis.com/v1beta/models/${selected}:generateContent`, {
+          method:'POST',signal:child.signal,
+          headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify(payload)
+        });
+        const data = await result.json();
+        servedModel = typeof data.modelVersion === 'string' && /^[a-zA-Z0-9._-]+$/.test(data.modelVersion) ? data.modelVersion : selected;
+        return {result,data};
+      } finally {clearTimeout(attemptTimer);controller.signal.removeEventListener('abort',abort);}
     };
-    let {result,data} = await attempt(model);
-    // One bounded failover, only on quota refusal. Same prompt, history and deadline.
-    if (result.status === 429 && fallbackModel && fallbackModel !== model && !controller.signal.aborted) {
-      ({result,data} = await attempt(fallbackModel));
+    const canFallback=!!fallbackModel && fallbackModel!==model;
+    let first;
+    try {first=await attempt(model,canFallback?Math.min(primaryBudget,timeoutMs):timeoutMs);}
+    catch(error){
+      if(!canFallback||controller.signal.aborted)throw error;
+      fallbackReason=error?.name==='AbortError'?'primary_timeout':'primary_unavailable';
+      first={result:{status:0},data:null};
+    }
+    let {result,data}=first;
+    // Keep time for one alternative attempt; never loop or restart the overall deadline.
+    if (canFallback && [0,429,500,502,503,504].includes(result.status) && !controller.signal.aborted) {
+      fallbackReason ||= result.status===429?'primary_quota':'primary_unavailable';
+      ({result,data} = await attempt(fallbackModel,timeoutMs));
     }
     geminiMs = performance.now() - before;
     if (!result.ok) {
