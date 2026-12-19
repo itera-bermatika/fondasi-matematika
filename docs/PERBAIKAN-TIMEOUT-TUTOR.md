@@ -1,6 +1,6 @@
 # Perbaikan batas waktu Tutor Grup dan Gelanggang
 
-Status: kode dan pengujian siap; belum diterapkan ke Worker produksi karena dashboard Cloudflare meminta login ulang. Publikasi GitHub Pages tidak menerbitkan Worker Cloudflare secara otomatis. Jangan menganggap perbaikan aktif sebelum versi Worker dan uji kedua bacaan diverifikasi.
+Status: aktif di Worker produksi versi f46594a3. Pengelola menempelkan kode dan melakukan Deploy; versi aktif serta kedua bacaan telah diverifikasi melalui browser publik. Publikasi GitHub Pages tidak menerbitkan Worker Cloudflare secara otomatis.
 
 Diagnosis pada situs publik: Makna Definisi Grup Bab 3 dan Ring Bab 1 berakhir dengan pesan batas waktu, sementara Petunjuk Konsep Fondasi Bilangan berhasil dalam 891 ms melalui gemini-3.5-flash-lite. Penghitung jatah dan antarmuka keduanya sudah termuat. Fallback lama hanya menangani 429 dan tidak pernah dicoba ketika model Flash menunggu sampai deadline global 25 detik.
 
@@ -10,4 +10,4 @@ Profil foundation/group/ring, konteks bab, riwayat dan batas keluaran sama pada 
 
 Validasi: 33 tes client, Worker, dan SQLite lulus. Kasus baru mencakup primary macet pada profil group/ring, pembatalan percobaan pertama, identitas payload, gangguan 500/502/503/504, deadline total saat cadangan juga macet, dan pengembalian jatah. Error input dan balasan matematis terpotong tetap tidak dipulihkan sebagai jawaban.
 
-Aktivasi: masuk ke dashboard Cloudflare, buka tutor-fondasi-matematika > Edit code, terapkan workers/tutor-worker.mjs yang diuji lalu Deploy. Pertahankan GEMINI_API_KEY dan binding D1 TUTOR_USAGE. Setelah versi aktif, uji Makna Definisi pada Grup Bab 3 dan Gelanggang Bab 1 melalui situs publik; pastikan ada jawaban, MathJax dirender, dan satu jatah terpakai. Validasi ini masih menunggu akses login.
+Aktivasi: masuk ke dashboard Cloudflare, buka tutor-fondasi-matematika > Edit code, terapkan workers/tutor-worker.mjs yang diuji lalu Deploy. Pertahankan GEMINI_API_KEY dan binding D1 TUTOR_USAGE. Setelah versi aktif, uji Makna Definisi pada Grup Bab 3 dan Gelanggang Bab 1 melalui situs publik; pastikan ada jawaban, MathJax dirender, dan satu jatah terpakai. Validasi publik selesai: Grup Bab 3 menjawab dalam 9753 ms dan Gelanggang Bab 1 dalam 9021 ms, keduanya melalui gemini-3.5-flash-lite. Rumus tampil sebagai MathJax. Sisa jatah bersama berubah 49 menjadi 48 lalu 47: satu jatah per jawaban berhasil. Sampel ini memverifikasi fungsi, bukan jaminan waktu respons semua pertanyaan.
