@@ -277,10 +277,29 @@ class GuidedMathTutor {
     }
   }
 
+  static normalizeMath(tex) {
+    // JSON may decode an unescaped TeX \b or \f as a control character.
+    // Recover only recognizable commands, never infer a missing exponent.
+    return String(tex)
+      .replace(/\u0008(igcap|igcup|eta|ar|oldsymbol)/g, (_, tail) => '\\b' + tail + ' ')
+      .replace(/\u000c(rac)(?=\s*\{)/g, () => '\\frac')
+      .replace(/\\\\(?=(?:mathbb|mathcal|mathrm|mathbf|frac|sqrt|bigcap|bigcup|cap|cup|in|subseteq|forall|exists|times|neq|leq|geq)\b)/g, '\\')
+      .replace(/\\(bigcap|bigcup|cap|cup)(?=[A-Z])/g, (_, command) => '\\' + command + ' ');
+  }
+
   formatTextWithMathProtection(text) {
     const escape = text => String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     const mathTokens = [];
-    const protectedText = String(text).replace(
+    // Accept math accidentally enclosed in Markdown code spans. Keep actual
+    // code/prose as code, and retain the exact mathematical meaning supplied.
+    const input = String(text).replace(/`([^`\n]+)`/g, (match, value) => {
+      const tex = GuidedMathTutor.normalizeMath(value);
+      const math = /^[A-Za-z]$/.test(tex.trim()) ||
+        (/^[A-Za-z0-9\\{}_^+\-−=<>≤≥∈∩∪(),.\s]+$/.test(tex) &&
+         (/[0-9_^+−=<>≤≥∈∩∪]/.test(tex) || /\\(?:bigcap|bigcup|cap|cup|frac|mathbb|in|subseteq)\b/.test(tex)));
+      return math ? '\\(' + tex + '\\)' : match;
+    });
+    const protectedText = input.replace(
       /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^\$\n]+?\$|\\\([\s\S]*?\\\))/g,
       (match) => {
         const token = `@@MATH_TOKEN_${mathTokens.length}@@`;
@@ -294,7 +313,7 @@ class GuidedMathTutor {
           .replace(/</g, " \\lt ")
           .replace(/>/g, " \\gt ");
         const display = normalizedMath.startsWith('\\[');
-        const tex = normalizedMath.slice(2,-2);
+        const tex = GuidedMathTutor.normalizeMath(normalizedMath.slice(2,-2));
         mathTokens.push(`<span class="tutor-equation" data-tutor-tex="${escape(tex)}" data-display="${display}">${escape(normalizedMath)}</span>`);
         return token;
       }

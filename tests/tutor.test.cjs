@@ -15,6 +15,19 @@ test('math delimiters survive Markdown and HTML is escaped',()=>{
  const html=Tutor.prototype.formatTextWithMathProtection('**Coba** $x < 2$ dan \\(\\frac{1}{2}\\) <img src=x onerror=alert(1)>');
  assert.match(html,/data-tutor-tex/);assert.match(html,/&lt;img/);assert.ok(!html.includes('<img'));assert.ok(!html.includes('@@MATH_TOKEN_'));
 });
+
+test('AI code-span mathematics and JSON-damaged intersection reach MathJax without guessing powers',()=>{
+ const text='Karena `xy−1` berada di `H` dan `K`, maka `H\bigcapK`. Benar: $xy^{-1}\\in H\\cap K$.';
+ const html=Tutor.prototype.formatTextWithMathProtection(text);
+ assert.match(html,/data-tutor-tex="H\\bigcap K"/);
+ assert.match(html,/data-tutor-tex="xy−1"/);
+ assert.match(html,/data-tutor-tex="xy\^\{-1\}\\in H\\cap K"/);
+ assert.ok(!html.includes('\u0008'));assert.ok(!html.includes('<code>H'));
+ assert.equal(Tutor.normalizeMath('\\\\mathbb{Z}'), '\\mathbb{Z}');
+ assert.equal(Tutor.normalizeMath('\frac{1}{2}'), '\\frac{1}{2}');
+ assert.match(Tutor.prototype.formatTextWithMathProtection('`fetch()` dan `contoh biasa`'), /<code>fetch\(\)<\/code>/);
+ assert.ok(!Tutor.prototype.formatTextWithMathProtection('`<img src=x onerror=alert(1)>`').includes('<img'));
+});
 test('sends profile and intent, and persists only validated successful exchanges',async t=>{
  const c=client();t.mock.method(globalThis,'fetch',async(_,opts)=>{const b=JSON.parse(opts.body);assert.equal(b.profile,'foundation');assert.match(b.message,/Fokus: Evaluasi/);return reply()});await c.handleSend('2 - (-3)','Evaluasi');assert.equal(c.history.length,2);assert.match(c.history[0].parts[0].text,/Fokus/);assert.equal(c.isLoading,false);
 });

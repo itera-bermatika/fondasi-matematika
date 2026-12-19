@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
 START, END = '<!-- foundation-tutor:start -->', '<!-- foundation-tutor:end -->'
 VERSION = '20261214-quota-50'
+TUTOR_VERSION = 'math-notation-v2'
 
 
 def render(source, page, config):
@@ -29,7 +30,7 @@ def render(source, page, config):
     source = re.sub(r'<script\b[^>]*src="(?:tutor|tutor-ui)\.js(?:\?[^"]*)?"[^>]*></script>', '', source)
     source = re.sub(r'src="equations\.js(?:\?[^"]*)?"', f'src="equations.js?v={VERSION}"', source)
     assets = (f'<link rel="stylesheet" href="tutor.css?v={VERSION}">'
-              f'<script defer src="tutor.js?v={VERSION}"></script>'
+              f'<script defer src="tutor.js?v={TUTOR_VERSION}"></script>'
               f'<script defer src="tutor-ui.js?v={VERSION}"></script>')
     # Keep navigation.css last, so the two independent generators remain idempotent.
     anchor = (r'<script defer src="reading-completion\.js[^\"]*"></script>'
