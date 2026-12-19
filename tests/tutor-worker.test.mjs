@@ -52,7 +52,7 @@ test('Cloudflare entrypoint accepts execution context as its third argument',asy
 
 test('roots use stronger reasoning and distinguish principal root from distance',async()=>{
  const r=await handleRequest(req({message:'Akar x kuadrat?',chapterTitle:'Pangkat dan Akar'}),env,async(url,opts)=>{
-  assert.ok(url.includes('gemini-3.5-flash:'));const b=JSON.parse(opts.body);assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'LOW');assert.match(b.systemInstruction.parts[0].text,/BUKAN jarak A/);return Response.json(candidate());
+  assert.ok(url.includes('gemini-3.6-flash:'));const b=JSON.parse(opts.body);assert.equal(b.generationConfig.thinkingConfig.thinkingLevel,'LOW');assert.match(b.systemInstruction.parts[0].text,/BUKAN jarak A/);return Response.json(candidate());
  });assert.equal(r.status,200);
 });
 
@@ -65,7 +65,7 @@ test('diagnostic header reports the provider model version when an alias changes
 
 test('group profile uses conceptual proof guidance and never the foundation prompt',async()=>{
  let payload;
- const r=await handleRequest(req({profile:'group',chapterTitle:'Bab 10: Subgrup Normal dan Grup Kuosien',chapterContext:'Koset dan operasi wakil.',message:'Mengapa harus normal?'}),env,async(url,opts)=>{payload=JSON.parse(opts.body);assert.match(url,/gemini-3.5-flash:/);return Response.json(candidate());});
+ const r=await handleRequest(req({profile:'group',chapterTitle:'Bab 10: Subgrup Normal dan Grup Kuosien',chapterContext:'Koset dan operasi wakil.',message:'Mengapa harus normal?'}),env,async(url,opts)=>{payload=JSON.parse(opts.body);assert.match(url,/gemini-3.6-flash:/);return Response.json(candidate());});
  assert.equal(r.status,200);
  const prompt=payload.systemInstruction.parts[0].text;
  for(const concept of [/contoh penyangkal/,/kuantor/,/subgrup normal/,/pemahaman konseptual/,/tanpa bantuan baru/])assert.match(prompt,concept);
@@ -88,7 +88,7 @@ test('quota refusal fails over once, preserving group prompt and history within 
   calls.push({url,opts,payload:JSON.parse(opts.body)});
   return calls.length===1?Response.json({error:{message:'daily quota'}},{status:429}):Response.json({...candidate(),modelVersion:'gemini-3.5-flash-lite'});
  });
- assert.equal(r.status,200);assert.equal(calls.length,2);assert.match(calls[0].url,/gemini-3.5-flash:/);assert.match(calls[1].url,/gemini-3.5-flash-lite:/);
+ assert.equal(r.status,200);assert.equal(calls.length,2);assert.match(calls[0].url,/gemini-3.6-flash:/);assert.match(calls[1].url,/gemini-3.5-flash-lite:/);
  assert.deepEqual(calls[0].payload,calls[1].payload);assert.ok(calls[0].opts.signal instanceof AbortSignal);assert.ok(calls[1].opts.signal instanceof AbortSignal);assert.match(calls[1].payload.systemInstruction.parts[0].text,/Teori Grup/);
  assert.equal(r.headers.get('X-Tutor-Model'),'gemini-3.5-flash-lite');
 });

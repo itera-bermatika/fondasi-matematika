@@ -138,7 +138,7 @@ export async function handleRequest(request, env, upstream = fetch, timeoutMs = 
   catch {return respond({error:'Jatah tutor belum dapat diperiksa. Coba lagi nanti.',code:'QUOTA_UNAVAILABLE'},503);}
   if(usageOnly)return respond({ok:true});
   if (!env.GEMINI_API_KEY) return respond({error:'Layanan tutor belum siap. Coba lagi nanti.',code:'CONFIG'},503);
-  const model = env.GEMINI_MODEL || (title === 'Bilangan dan Garis Bilangan' ? 'gemini-3.5-flash-lite' : 'gemini-3.5-flash');
+  const model = env.GEMINI_MODEL || (title === 'Bilangan dan Garis Bilangan' ? 'gemini-3.5-flash-lite' : 'gemini-3.6-flash');
   if (!/^[a-z0-9.-]+$/.test(model)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);
   const fallbackModel = env.GEMINI_FALLBACK_MODEL === 'none' ? '' : (env.GEMINI_FALLBACK_MODEL || (!env.GEMINI_MODEL && model !== 'gemini-3.5-flash-lite' ? 'gemini-3.5-flash-lite' : ''));
   if (fallbackModel && !/^[a-z0-9.-]+$/.test(fallbackModel)) return respond({error:'Konfigurasi tutor belum sesuai.',code:'CONFIG'},503);

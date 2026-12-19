@@ -3,7 +3,7 @@
 Sumber produksi: `tutor-worker.mjs`. Worker bersifat standalone agar dapat dipasang lewat editor Cloudflare; tidak ada kunci API dalam repositori.
 
 - Secret wajib: `GEMINI_API_KEY` (pertahankan secret yang sudah ada).
-- Variable opsional: `GEMINI_MODEL`, default `gemini-3.5-flash-lite` untuk Bilangan dan Garis Bilangan, `gemini-3.5-flash` untuk bahasan lain. Alias provider dapat berubah: uji Pangkat/Akar mengembalikan model aktual `gemini-3.6-flash`, yang tercatat pada header `X-Tutor-Model`.
+- Variable opsional: `GEMINI_MODEL`, default `gemini-3.5-flash-lite` untuk Bilangan dan Garis Bilangan, `gemini-3.6-flash` untuk bahasan lain. Cadangan default `gemini-3.5-flash-lite`. Nama lama utama telah diganti dengan versi eksplisit; model aktual tercatat pada header `X-Tutor-Model`.
 - Variable opsional: `GEMINI_THINKING_LEVEL` (`MINIMAL`, `LOW`, `MEDIUM`, `HIGH`). Jika tidak diatur, Bilangan dan Garis Bilangan memakai MINIMAL; bahasan lain termasuk Pangkat dan Akar memakai LOW. Override ini mengesampingkan pemilihan per bahasan.
 - Profil aktif: `foundation` untuk Fondasi Matematika `group` untuk Struktur Aljabar I, dan `ring` untuk Struktur Aljabar II. Client mengirim `profile: "foundation"`; client lama tanpa field ini tetap didukung. Profil tidak dikenal ditolak agar tidak diam-diam memakai pendekatan yang salah.
 - Profil `group` menghubungkan contoh, definisi, contoh penyangkal dan bukti terpandu. Ketelitian mencakup kuantor, hipotesis, operasi, domain/kodomain, normalitas dan well-definedness. Bantuan tetap adaptif bila mahasiswa bingung; tidak menuntut formalitas sebelum maknanya dipahami.
@@ -45,3 +45,9 @@ Binding D1 wajib TUTOR_USAGE dengan skema tutor-usage.sql. Batas default 50 pert
 ## Perbaikan timeout — aktif pada f46594a3
 
 Kode kini mendukung satu cadangan jika model utama melewati 8 detik atau gagal dengan 429/500/502/503/504/gangguan jaringan. Total deadline tetap 25 detik. GEMINI_PRIMARY_TIMEOUT_MS opsional mengatur anggaran utama. X-Tutor-Fallback menandai alasan perpindahan; profil dan isi permintaan dipertahankan. Semua 33 tes lulus. Worker produksi f46594a3 sudah aktif. Uji browser publik berhasil untuk Grup Bab 3 (9753 ms) dan Gelanggang Bab 1 (9021 ms), satu jatah per jawaban; lihat docs/PERBAIKAN-TIMEOUT-TUTOR.md.
+
+## Penentuan model aktif — 4fc54fb8
+
+Bilangan dan Garis Bilangan langsung memakai gemini-3.5-flash-lite (MINIMAL). Bahasan Fondasi lain, Grup, dan Gelanggang memakai gemini-3.6-flash (LOW), dengan satu cadangan gemini-3.5-flash-lite. Anggaran utama tetap 8000 ms dan deadline keseluruhan 25000 ms; jatah tetap 50 per hari WIB. Tidak ada perubahan profil pedagogi atau secret.
+
+Pasangan ini ditentukan dalam kode default agar Bilangan tetap ringan. Tidak perlu menetapkan GEMINI_MODEL secara global. Jika memilih override global, tetapkan GEMINI_FALLBACK_MODEL secara eksplisit juga; GEMINI_MODEL global akan berlaku untuk Bilangan. Nilai none menonaktifkan cadangan. Mengganti nama tidak menjamin gangguan kapasitas model utama hilang.

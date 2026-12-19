@@ -1,6 +1,6 @@
 # Perbaikan batas waktu Tutor Grup dan Gelanggang
 
-Status: aktif di Worker produksi versi f46594a3. Pengelola menempelkan kode dan melakukan Deploy; versi aktif serta kedua bacaan telah diverifikasi melalui browser publik. Publikasi GitHub Pages tidak menerbitkan Worker Cloudflare secara otomatis.
+Status: aktif di Worker produksi versi 4fc54fb8, dengan model utama eksplisit gemini-3.6-flash dan cadangan gemini-3.5-flash-lite. Versi awal perbaikan timeout f46594a3 dipasang pengelola dan telah diverifikasi melalui browser publik. Publikasi GitHub Pages tidak menerbitkan Worker Cloudflare secara otomatis.
 
 Diagnosis pada situs publik: Makna Definisi Grup Bab 3 dan Ring Bab 1 berakhir dengan pesan batas waktu, sementara Petunjuk Konsep Fondasi Bilangan berhasil dalam 891 ms melalui gemini-3.5-flash-lite. Penghitung jatah dan antarmuka keduanya sudah termuat. Fallback lama hanya menangani 429 dan tidak pernah dicoba ketika model Flash menunggu sampai deadline global 25 detik.
 
@@ -31,3 +31,9 @@ Dokumentasi resmi https://aistudio.google.com/docs/models/gemini-3.5-flash menye
 Catatan editor Cloudflare: pemeriksaan tipe JavaScript menandai properti ok pada union Response dan objek sentinel status:0. Cabang sentinel selalu melewati fallback sebelum pembacaan result.ok; ini bukan penyebab timeout upstream yang teramati.
 
 Kode diagnostik dibuang, editor dimuat ulang dari versi aktif f46594a3, dan tombol Deploy kembali nonaktif. Tidak ada perubahan produksi pada timeout, model, secret, atau binding.
+
+## Pembaruan nama model — produksi 4fc54fb8
+
+Default utama kini gemini-3.6-flash; cadangan tetap gemini-3.5-flash-lite. Bilangan dan Garis Bilangan tetap langsung Lite. Tidak dipasang override global GEMINI_MODEL agar rute Bilangan tidak berubah. Timeout utama tetap 8000 ms; profil dan jatah tetap sama. Seluruh 33 tes lulus.
+
+Uji endpoint produksi setelah Deploy: foundation/Bilangan HTTP 200 dalam 1384 ms, Lite tanpa fallback; group HTTP 200 dalam 9243 ms, Lite dengan primary_timeout; ring HTTP 200 dalam 3150 ms, Lite dengan primary_unavailable. Masing-masing respons sukses memakai satu jatah. Sampel memverifikasi fungsi pemilihan/cadangan, tidak menyatakan gangguan layanan utama telah pulih.
